@@ -1,0 +1,26 @@
+#!name = 1688去开屏广告
+#!desc = 拦截1688 App开屏广告、启动弹窗和开屏素材。需要开启Loon的MitM与复写，并信任Loon证书。首次生效前建议清除1688缓存或重装1688，以删除已缓存的开屏素材。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-15
+#!tag = 去广告,1688,开屏广告
+#!type = normal
+
+[Rewrite]
+# 1688广告服务接口
+^https://acs\.m\.taobao\.com/gw/mtop\.alibaba\.advertisementservice\.getadv url reject-dict
+
+# 阿里系开屏/新面孔启动位接口（1688与淘宝共用MTOP网关）
+^https://(acs|guide-acs)\.m\.taobao\.com/gw/mtop\.taobao\.wireless\.home\.(splash|newface)\.awesome\.get url reject-dict
+
+# 开屏视频配置接口
+^https://guide-acs\.m\.taobao\.com/gw/mtop\.taobao\.cloudvideo\.video\.query url reject-dict
+
+# 启动弹窗模板
+^https://poplayer\.template\.alibaba\.com/[^/]+\.json url reject-dict
+
+# 已下发的全屏开屏图片素材（常见1125x1602、1080x1920规格）
+^https://heic\.alicdn\.com/imgextra/i\d+/\d*/?[\w!]+-\d-(octopus|tps-1125-1602|tps-1080-1920)\.(jpg|png)_(1\d{3}|9\d{2})x(1\d{3}|9\d{2})q[59]0 url reject-img
+
+[MITM]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, heic.alicdn.com
