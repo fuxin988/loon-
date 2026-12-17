@@ -9,10 +9,10 @@
 
 [Script]
 # 打开红旗智联 App 时抓 Authorization + aid（只存手机本地）
-http-request ^https://[a-z0-9.-]*\.faw\.cn/ script-path=https://raw.githubusercontent.com/fuxin0920-droid/loon-/main/hqzl-loon.js, requires-body=false, tag=红旗智联抓Token
+http-request ^https://[a-z0-9.-]*\.faw\.cn/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/hqzl-loon.js, requires-body=false, tag=红旗智联抓Token
 # 每天 09:30 签到，16:30 补跑（已签会自动识别）
-cron "30 9 * * *" script-path=https://raw.githubusercontent.com/fuxin0920-droid/loon-/main/hqzl-loon.js, tag=红旗智联签到
-cron "30 16 * * *" script-path=https://raw.githubusercontent.com/fuxin0920-droid/loon-/main/hqzl-loon.js, tag=红旗智联签到补跑
+cron "30 9 * * *" script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/hqzl-loon.js, tag=红旗智联签到
+cron "30 16 * * *" script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/hqzl-loon.js, tag=红旗智联签到补跑
 
 [MITM]
 hostname = *.faw.cn
