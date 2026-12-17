@@ -5,7 +5,7 @@
 #!date = 2026-12-17
 #!tag = 闲鱼,去广告,开屏
 #!type = normal
-#!version = 2.0
+#!version = 3.0
 
 [Rule]
 AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch"),(USER-AGENT,"%E9%97%B2%E9%B1%BC*")),REJECT
@@ -14,9 +14,8 @@ AND,((DOMAIN-SUFFIX,goofish.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 [Rewrite]
 ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads reject-dict
 ^https:\/\/g-acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads reject-dict
-
-[Script]
-http-response ^https:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/goofish-clean.js?v=2, requires-body=true, tag=闲鱼我的页去猜你喜欢
+^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ response-body-json-jq '.data.ability = []'
+^https:\/\/g-acs\.m\.goofish\.com\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ response-body-json-jq '.data.ability = []'
 
 [MitM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com
