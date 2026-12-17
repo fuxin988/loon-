@@ -6,10 +6,12 @@
   var url = ($request && $request.url) || '';
   var reqBody = ($request && $request.body) || '';
   var fid = '';
-  var m = (url + '&' + reqBody).match(/functionId=([A-Za-z0-9_]+)/);
+  var m = (url + '&' + reqBody).match(/functionId["'=:\s]+([A-Za-z0-9_]+)/);
   if (m) fid = m[1];
   var TARGETS = ['start','startup','personinfoBusiness','jdDiscoveryFloorWithList'];
-  if (TARGETS.indexOf(fid) < 0 && fid.indexOf('uniformRecommend') !== 0) return $done({});
+  var respBody0 = ($response && $response.body) || '';
+  var looksTarget = /recommendfloor|为你推荐|潮流好货|splashImages|personinfo/.test(respBody0);
+  if (TARGETS.indexOf(fid) < 0 && fid.indexOf('uniformRecommend') !== 0 && !looksTarget) return $done({});
   var body = ($response && $response.body) || '';
   if (!body) return $done({});
   var obj; try { obj = JSON.parse(body); } catch (e) { return $done({}); }
