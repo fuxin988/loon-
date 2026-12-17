@@ -1,0 +1,19 @@
+#!name = 京东去开屏广告
+#!desc = 只去开屏广告，不碰登录购物车和页面内容。装后清京东缓存冷启动。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-17
+#!tag = 京东,开屏
+#!type = normal
+#!version = 1.0
+
+[Rule]
+DOMAIN-SUFFIX,jzt.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,cm.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,ad.3.cn,REJECT-NO-DROP
+
+[Rewrite]
+^https?:\/\/m\.360buyimg\.com\/mobilecms\/s\d{3,4}x(?:1[5-9]\d{2}|[2-9]\d{3})_jfs reject-img
+
+[MITM]
+hostname = m.360buyimg.com
