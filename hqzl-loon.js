@@ -126,10 +126,6 @@
       if (lk === 'authorization') token = headers[k];
       if (lk === 'aid') aid = headers[k];
     }
-    if (!token || !aid) {
-      var names=[]; for (var k2 in headers) names.push(k2);
-      notify('红旗智联签到诊断', '抓到请求但缺Token/aid', '请求头: '+names.join(','));
-    }
     if (token && aid) {
       var old = null;
       try { old = JSON.parse($persistentStore.read(STORE_KEY) || 'null'); } catch (e) {}
