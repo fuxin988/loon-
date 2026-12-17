@@ -1,0 +1,17 @@
+#!name = 闲鱼去广告
+#!desc = 去开屏广告、我的页去猜你喜欢。装后清闲鱼缓存冷启动。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-17
+#!tag = 闲鱼,去广告,开屏
+#!type = normal
+#!version = 1.0
+
+[Rewrite]
+^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads reject-dict
+
+[Script]
+http-response ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/goofish-clean.js?v=1, requires-body=true, tag=闲鱼我的页去猜你喜欢
+
+[MITM]
+hostname = acs.m.goofish.com
