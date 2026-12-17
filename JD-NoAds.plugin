@@ -1,0 +1,39 @@
+#!name = 京东去广告（自写灵活版）
+#!desc = 去开屏、我的页去为你推荐/潮流好货。开关在插件设置里。装后卸载重装京东清缓存，不要与 Hey京东 同时开。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-17
+#!tag = 京东,去广告,开屏
+#!type = normal
+#!version = 12.0
+
+[Argument]
+splash = switch,true,tag=去开屏广告
+my_recommend = switch,true,tag=我的页去为你推荐/潮流好货
+keep_wallet = switch,true,tag=我的页保留钱包栏
+popup = switch,true,tag=去弹窗广告
+
+[Rule]
+AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,api.m.jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,beta-api.m.jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+DOMAIN,dns.jd.com,REJECT-NO-DROP
+DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,jzt.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,cm.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,ad.3.cn,REJECT-NO-DROP
+
+DOMAIN-SUFFIX,jd.com,DIRECT
+DOMAIN-SUFFIX,360buyimg.com,DIRECT
+
+[Rewrite]
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
+^https?:\/\/m\.360buyimg\.com\/mobilecms\/s\d{3,4}x(?:1[5-9]\d{2}|[2-9]\d{3})_jfs reject-img
+
+[Script]
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=12, requires-body=true, argument=[{splash},{my_recommend},{keep_wallet},{popup}], tag=京东页面净化
+
+[MITM]
+hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, m.360buyimg.com
