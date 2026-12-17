@@ -1,1 +1,0 @@
-(function(){var b=($request&&$request.body)||'';var u=($request&&$request.url)||'';var m=(u+'&'+b).match(/functionId["'=:\s]+([A-Za-z0-9_]+)/);var fid=m?m[1]:'无';var len=(($response&&$response.body)||'').length;if(len>3000)$notification.post('京东接口诊断',fid,'响应'+len+'字节');$done({});})();
