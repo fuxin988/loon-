@@ -5,7 +5,7 @@
 #!date = 2026-12-17
 #!tag = 京东,去广告,开屏
 #!type = normal
-#!version = 16.0
+#!version = 17.0
 
 [Rule]
 AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
@@ -44,7 +44,7 @@ DOMAIN-SUFFIX,jdpay.com,DIRECT
 ^https?:\/\/(?:sh\.jd\.com\/j\/|ccc-x\.jd\.com\/dsp\/|mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/) reject-dict
 
 [Script]
-http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=16, requires-body=true, tag=京东页面净化
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=17, requires-body=true, tag=京东页面净化
 
 [MITM]
 hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, m.360buyimg.com, sh.jd.com, ccc-x.jd.com, mars.jd.com, uranus.jd.com
