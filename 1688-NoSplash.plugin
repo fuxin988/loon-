@@ -1,26 +1,30 @@
 #!name = 1688去开屏广告
-#!desc = 拦截1688 App开屏广告、启动弹窗和开屏素材。需要开启Loon的MitM与复写，并信任Loon证书。首次生效前建议清除1688缓存或重装1688，以删除已缓存的开屏素材。
+#!desc = 拦截1688 App开屏广告、启动弹窗和开屏素材预下载。需要开启Loon的MitM与复写，并信任Loon证书。更新后请先清除1688缓存（或重装1688）删掉已预下载的开屏素材，再冷启动测试。
 #!author = Muse
 #!system = iOS,iPadOS
-#!date = 2026-12-15
+#!date = 2026-12-17
 #!tag = 去广告,1688,开屏广告
 #!type = normal
+#!version = 2.0
 
 [Rewrite]
-# 1688广告服务接口
-^https://acs\.m\.taobao\.com/gw/mtop\.alibaba\.advertisementservice\.getadv url reject-dict
+# 1688广告服务接口（开屏配置下发，含版本后缀）
+^https://acs\.m\.taobao\.com/gw/mtop\.alibaba\.advertisementservice\.[^/?]+ url reject-200
 
 # 阿里系开屏/新面孔启动位接口（1688与淘宝共用MTOP网关）
-^https://(acs|guide-acs)\.m\.taobao\.com/gw/mtop\.taobao\.wireless\.home\.(splash|newface)\.awesome\.get url reject-dict
+^https://(acs|guide-acs)\.m\.taobao\.com/gw/mtop\.taobao\.wireless\.home\.(splash|newface)\.awesome\.get url reject-200
 
 # 开屏视频配置接口
-^https://guide-acs\.m\.taobao\.com/gw/mtop\.taobao\.cloudvideo\.video\.query url reject-dict
+^https://guide-acs\.m\.taobao\.com/gw/mtop\.taobao\.cloudvideo\.video\.query url reject-200
 
 # 启动弹窗模板
-^https://poplayer\.template\.alibaba\.com/[^/]+\.json url reject-dict
+^https://poplayer\.template\.alibaba\.com/[^/]+\.json url reject-200
 
-# 已下发的全屏开屏图片素材（常见1125x1602、1080x1920规格）
-^https://heic\.alicdn\.com/imgextra/i\d+/\d*/?[\w!]+-\d-(octopus|tps-1125-1602|tps-1080-1920)\.(jpg|png)_(1\d{3}|9\d{2})x(1\d{3}|9\d{2})q[59]0 url reject-img
+# 开屏素材预下载：阿里CDN上的全屏规格图片（octopus/tps全屏尺寸，覆盖heic/gw/img等子域）
+^https://(heic|gw|img|ae01)\.alicdn\.com/imgextra/.*(octopus|tps-(1125|1080|1242|1170|1290|750|828|640|720|1440)-(1602|1920|2208|2532|2796|1334|1792|1136|1280|2560|3200))[^/]*\.(jpg|jpeg|png|webp) url reject-img
+
+# 开屏视频素材预下载
+^https://(heic|gw|img|ae01|cloudvideo)\.alicdn\.com/.*(splash|octopus)[^/]*\.(mp4|mov) url reject
 
 [MITM]
-hostname = acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, heic.alicdn.com
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, heic.alicdn.com, gw.alicdn.com, img.alicdn.com, ae01.alicdn.com, cloudvideo.alicdn.com
