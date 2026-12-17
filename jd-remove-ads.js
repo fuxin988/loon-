@@ -1,35 +1,37 @@
-/* 京东去广告：去开屏 + 我的页面去掉为你推荐/潮流好货，上面正常显示 */
+/* 京东去广告 v2：去开屏 + 我的页面去掉为你推荐/潮流好货（全接口递归清理） */
 (function () {
-  var url = ($request && $request.url) || '';
   var body = ($response && $response.body) || '';
   if (!body) return $done({});
   var obj;
   try { obj = JSON.parse(body); } catch (e) { return $done({}); }
 
-  function walk(o) {
-    if (!o || typeof o !== 'object') return;
-    if (Array.isArray(o)) { o.forEach(walk); return; }
-    ['images','imagesV2','splashImages','startImages','adImages','adList','splashAd'].forEach(function(k){ delete o[k]; });
+  var DROP_MID = ['recommendfloor','recommendFloor','marketTNFloor','bigSaleFloor','newBigSaleFloor','buyOften','newsFloor','recommend','guessYouLike','forYouRecommend'];
+  var DROP_TEXT = ['为你推荐','潮流好货'];
+  var DROP_KEYS = ['images','imagesV2','splashImages','startImages','adImages','adList','splashAd','recommendList','recommendInfo','guessLike','forYouList'];
+
+  function isDrop(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return false;
+    if (o.mId && DROP_MID.indexOf(o.mId) > -1) return true;
+    var t = o.title || o.name || o.tabName || o.floorName || '';
+    if (DROP_TEXT.indexOf(t) > -1) return true;
+    return false;
+  }
+  function clean(o) {
+    if (!o || typeof o !== 'object') return o;
+    if (Array.isArray(o)) {
+      var arr = o.filter(function(i){ return !isDrop(i); });
+      arr.forEach(clean);
+      return arr;
+    }
+    DROP_KEYS.forEach(function(k){ delete o[k]; });
     if ('showTimesDaily' in o) o.showTimesDaily = 0;
     if ('fixedDisplayTime' in o) o.fixedDisplayTime = 0;
-    Object.keys(o).forEach(function(k){ walk(o[k]); });
+    Object.keys(o).forEach(function(k){
+      if (Array.isArray(o[k])) o[k] = clean(o[k]);
+      else clean(o[k]);
+    });
+    return o;
   }
-
-  if (url.indexOf('personinfoBusiness') > -1) {
-    if (obj.floors && obj.floors.length) {
-      var drop = ['recommendfloor','recommendFloor','marketTNFloor','bigSaleFloor','newBigSaleFloor','buyOften','newsFloor'];
-      obj.floors = obj.floors.filter(function(f){ return drop.indexOf(f && f.mId) === -1; });
-      obj.floors.forEach(function(f){
-        if (f && f.mId === 'basefloorinfo' && f.data) {
-          delete f.data.commonPopup; delete f.data.commonPopup_dynamic;
-          delete f.data.floatLayer;
-          if (f.data.commonWindows) f.data.commonWindows = [];
-          if (f.data.commonTips) f.data.commonTips = [];
-        }
-      });
-    }
-  } else {
-    walk(obj);
-  }
+  obj = clean(obj);
   $done({ body: JSON.stringify(obj) });
 })();
