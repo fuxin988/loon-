@@ -4,6 +4,12 @@
   function on(i, dft) { return args[i] === undefined ? dft : (args[i] === 'true' || args[i] === '1'); }
   var opt = { splash: on(0,true), myRec: on(1,true), keepWallet: on(2,true), popup: on(3,true) };
   var url = ($request && $request.url) || '';
+  var reqBody = ($request && $request.body) || '';
+  var fid = '';
+  var m = (url + '&' + reqBody).match(/functionId=([A-Za-z0-9_]+)/);
+  if (m) fid = m[1];
+  var TARGETS = ['start','startup','personinfoBusiness','jdDiscoveryFloorWithList'];
+  if (TARGETS.indexOf(fid) < 0 && fid.indexOf('uniformRecommend') !== 0) return $done({});
   var body = ($response && $response.body) || '';
   if (!body) return $done({});
   var obj; try { obj = JSON.parse(body); } catch (e) { return $done({}); }
@@ -32,7 +38,7 @@
     Object.keys(o).forEach(function(k){ if (Array.isArray(o[k])) o[k] = clean(o[k]); else clean(o[k]); });
     return o;
   }
-  if (/functionId=(jdDiscoveryFloorWithList|uniformRecommend)/.test(url) && opt.myRec) {
+  if ((fid==='jdDiscoveryFloorWithList'||fid.indexOf('uniformRecommend')===0) && opt.myRec) {
     return $done({ body: JSON.stringify({ code: '0', floors: [], data: { floors: [], list: [] } }) });
   }
   obj = clean(obj);
