@@ -16,6 +16,9 @@ if(fid==='personinfoBusiness'&&opt.myRec){
  if(Array.isArray(obj.floors))obj.floors=cleanFloors(obj.floors);
  if(obj.others&&Array.isArray(obj.others.floors))obj.others.floors=cleanFloors(obj.others.floors);
 }
+else if(fid==='basicConfig'){
+ (function walk(o){if(!o||typeof o!=='object')return;if(o.JDCronet&&typeof o.JDCronet==='object'){delete o.JDCronet.enc_switch;delete o.JDCronet.enc_businessTask;changed=true;}Object.keys(o).forEach(function(k){walk(o[k]);});})(obj);
+}
 else if((fid==='start'||fid==='startup'||fid==='welcomeHome')&&opt.splash){
  (function walk(o){if(!o||typeof o!=='object')return;['images','imagesV2','splashImages','startImages','adImages','adList','splashAd'].forEach(function(k){if(k in o){delete o[k];changed=true;}});if('showTimesDaily' in o){o.showTimesDaily=0;changed=true;}Object.keys(o).forEach(function(k){walk(o[k]);});})(obj);
 }
