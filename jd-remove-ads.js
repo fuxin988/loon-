@@ -32,6 +32,9 @@
     Object.keys(o).forEach(function(k){ if (Array.isArray(o[k])) o[k] = clean(o[k]); else clean(o[k]); });
     return o;
   }
+  if (/functionId=(jdDiscoveryFloorWithList|uniformRecommend)/.test(url) && opt.myRec) {
+    return $done({ body: JSON.stringify({ code: '0', floors: [], data: { floors: [], list: [] } }) });
+  }
   obj = clean(obj);
   $done({ body: JSON.stringify(obj) });
 })();
