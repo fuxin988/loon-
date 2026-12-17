@@ -5,8 +5,9 @@ var m=url.match(/[?&]functionId=([^&#]+)/);var fid=m?decodeURIComponent(m[1]):''
 var body=($response&&$response.body)||'';
 if(body.length<10||body.trimStart().charAt(0)!=='{')return $done({});
 if(fid==='basicConfig'){
-  var out=body.replace(/"enc_switch"\s*:\s*("[^"]*"|\{[^}]*\}|\d+|true|false)\s*,?/g,'').replace(/"enc_businessTask"\s*:\s*("[^"]*"|\[[^\]]*\]|\{[^}]*\})\s*,?/g,'');
-  return $done(out===body?{}:{body:out});
+  var o2;try{o2=JSON.parse(body);}catch(e){return $done({});}
+  var ch2=false;(function w(o){if(!o||typeof o!=='object')return;if(o.JDCronet&&typeof o.JDCronet==='object'){if('enc_switch' in o.JDCronet){delete o.JDCronet.enc_switch;ch2=true;}if('enc_businessTask' in o.JDCronet){delete o.JDCronet.enc_businessTask;ch2=true;}}Object.keys(o).forEach(function(k){w(o[k]);});})(o2);
+  return $done(ch2?{body:JSON.stringify(o2)}:{});
 }
 var obj;try{obj=JSON.parse(body);}catch(e){return $done({});}
 var changed=false;

@@ -5,7 +5,7 @@
 #!date = 2026-12-17
 #!tag = 京东,去广告,开屏
 #!type = normal
-#!version = 13.0
+#!version = 14.0
 
 [Argument]
 splash = switch,true,tag=去开屏广告
@@ -16,8 +16,11 @@ popup = switch,true,tag=去弹窗广告
 [Rule]
 AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
-AND,((DOMAIN,api.m.jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,beta-api.m.jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 DOMAIN,dns.jd.com,REJECT-NO-DROP
 DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
@@ -49,7 +52,7 @@ DOMAIN-SUFFIX,360buyimg.com,DIRECT
 ^https?:\/\/(?:sh\.jd\.com\/j\/|ccc-x\.jd\.com\/dsp\/|mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/) reject-dict
 
 [Script]
-http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=13, requires-body=true, argument=[{splash},{my_recommend},{keep_wallet},{popup}], tag=京东页面净化
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=14, requires-body=true, argument=[{splash},{my_recommend},{keep_wallet},{popup}], tag=京东页面净化
 
 [MITM]
 hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, m.360buyimg.com, sh.jd.com, ccc-x.jd.com, mars.jd.com, uranus.jd.com
