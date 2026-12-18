@@ -1,0 +1,24 @@
+#!name = 雪球去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3a/a6/6a/3aa66a20-730e-e845-e0ee-f9d3abe631cb/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+#!desc = 移除开屏、横幅、新用户定向、股票/基金精选与直播推荐。不碰行情/交易/登录。需开启 MitM 并信任证书。装后删旧版、卸载重装雪球清缓存冷启动。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-18
+#!tag = 雪球,去广告
+#!type = normal
+#!version = 1.0
+
+[Rule]
+DOMAIN-SUFFIX, ad.xueqiu.com, REJECT
+
+[Rewrite]
+^https:\/\/api\.xueqiu\.com\/snowpard\/launch_strategy\/query\.json reject-dict
+^https:\/\/api\.xueqiu\.com\/lightsnow\/launch\/plan\/bee\/query\.json reject-dict
+^https:\/\/api\.xueqiu\.com\/lightsnow\/optional\/banner\/query\.json reject-dict
+^https:\/\/api\.xueqiu\.com\/recommend-proxy\/card\/(zj_card|portfolio_tab_symbol)\.json reject-dict
+^https:\/\/stock\.xueqiu\.com\/v5\/stock\/group\/recommend\/default\/list\.json reject-dict
+^https:\/\/api\.xueqiu\.com\/livestream\/structure\/live\/hotCard\.json reject-dict
+^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.*home_visitor_relation_config reject-dict
+
+[MitM]
+hostname = api.xueqiu.com, open.xueqiu.com, stock.xueqiu.com

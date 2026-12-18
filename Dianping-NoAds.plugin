@@ -1,0 +1,22 @@
+#!name = 大众点评去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/82/52/9e/82529ed2-176c-221f-4db6-fbdb099eda6d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.jpeg/512x512bb.jpg
+#!desc = 移除开屏广告、首页运营位、搜索填充推广、弹窗与活动推广。需开启 MitM 并信任证书。装后删旧版、卸载重装大众点评清缓存冷启动。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-18
+#!tag = 大众点评,去广告
+#!type = normal
+#!version = 1.0
+
+[Rewrite]
+^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/(indexopsmodules|loadsplashconfig) reject
+^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex reject-dict
+^https?:\/\/mapi\.dianping\.com\/adshopping reject
+^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction reject
+^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack reject
+^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement reject-dict
+^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion reject
+^https?:\/\/img\.meituan\.net\/goodsawardpic\/\w+\.gif reject-img
+
+[MitM]
+hostname = mapi.dianping.com, catdot.dianping.com, rms.meituan.com, www.dpfile.com, img.meituan.net

@@ -1,0 +1,15 @@
+#!name = 小睡眠去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d8/b7/ef/d8b7ef65-8407-e948-00b4-18754ca0e2bb/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!desc = 移除开屏广告（启动广告接口）。信息流/弹窗/轮播等未抓包验证，不盲拦以免误伤。需开启 MitM 并信任证书。装后删旧版、卸载重装小睡眠清缓存冷启动。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-18
+#!tag = 小睡眠,去广告
+#!type = normal
+#!version = 1.0
+
+[Rewrite]
+^https?:\/\/api\.psy-1\.com\/cosleep\/startup reject-200
+
+[MitM]
+hostname = api.psy-1.com
