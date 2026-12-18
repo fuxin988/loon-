@@ -1,25 +1,36 @@
 #!name = 美团外卖去开屏广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b6/97/73/b69773c3-7e4b-7da7-538a-b55f1476da3a/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
-#!desc = 只去开屏：脚本清 loadInfo/openscreen/startpicture 广告数组保留必需配置，拦开屏素材。需 MitM 并信任证书，配合可莉 HTTPDNS 拦截器。装后卸载重装美团外卖清缓存冷启动。
+#!desc = v2推翻重写：拒外卖Shark长连/美团HTTPDNS/mquic逼回HTTPS（aoomee/ZenmoFeiShi成熟配套），脚本清loadInfo/startpicture广告数组保留必需配置，拦wmbanner素材。需MitM+MitM over HTTP/2+QUIC回退保护。装后删旧版、卸载重装美团外卖清缓存冷启动；页面异常先关本插件恢复。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-18
 #!tag = 美团外卖,去开屏
 #!type = normal
-#!version = 1.1
+#!version = 2.0
+
+[General]
+force-http-engine-hosts = wmapi.meituan.com, mop.meituan.com
 
 [Rule]
+DOMAIN, shark-wm.sankuai.com, REJECT
+DOMAIN, httpdns.meituan.com, REJECT
+DOMAIN, httpdnsvip.meituan.com, REJECT
+DOMAIN, httpdnsmultiapi.meituan.com, REJECT
+DOMAIN, httpdnsmultiapivip.meituan.com, REJECT
+DOMAIN, dnspod.meituan.httpdns.qcloud.com, REJECT
+DOMAIN, dnspod.meituan.httpdns.start.qcloud.com, REJECT
+DOMAIN-WILDCARD, mquic-*.meituan.com, REJECT
 DOMAIN-SUFFIX, mads.meituan.com, REJECT
 DOMAIN-SUFFIX, ad.e.waimai.sankuai.com, REJECT
 
 [Rewrite]
-^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d+\/\w+\/linglong\/\w+\.(gif|jpg|mp4) reject-img
-^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg reject-img
-
+^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\/ reject
 ^https?:\/\/img\.meituan\.net\/[\d.]+\/(wmbanner|bizad)\/.* reject-img
+^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d+\/\w+\/linglong\/\w+\.(gif|jpg|mp4) reject-img
 
 [Script]
-http-response ^https?:\/\/wmapi\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)(\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/meituan-waimai-splash.js?v=1,requires-body=true,tag=美团外卖去开屏
+http-response ^https?:\/\/wmapi\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)(\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/meituan-waimai-splash.js?v=2,requires-body=true,tag=美团外卖去开屏
+http-response ^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/meituan-waimai-splash.js?v=2,requires-body=true,tag=美团开屏图
 
 [MitM]
-hostname = wmapi.meituan.com, s3plus.meituan.net, flowplus.meituan.net, img.meituan.net
+hostname = wmapi.meituan.com, mop.meituan.com, img.meituan.net, s3plus.meituan.net, flowplus.meituan.net
