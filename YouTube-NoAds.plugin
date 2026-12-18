@@ -1,0 +1,17 @@
+#!name = YouTube去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/01/77/e7/0177e7c3-4911-c8e3-3a9f-c3b4c25ccad0/logo_youtube_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/512x512bb.jpg
+#!desc = 去贴片/信息流/Shorts广告，后台播放、画中画、字幕自动翻译中文。需开MitM和QUIC回退保护，装后杀掉YouTube冷启动，首页仍有广告就卸载重装清缓存。脚本来自Maasea开源项目。
+#!author = Muse（脚本 Maasea）
+#!system = iOS,iPadOS
+#!date = 2026-12-18
+#!tag = YouTube,去广告,后台播放
+#!type = normal
+#!version = 1.0
+
+[Script]
+http-response ^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config))(\?(.*))?$ script-path=https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.response.js, requires-body=true, binary-body-mode=true, max-size=-1, timeout=10, argument="{\"captionLang\":\"zh-Hans\",\"blockUpload\":false,\"blockImmersive\":false,\"blockShorts\":false,\"debug\":false}", tag=YouTube响应净化
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.* script-path=https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.request.js, requires-body=true, binary-body-mode=true, max-size=-1, timeout=10, argument="{\"captionLang\":\"zh-Hans\"}", tag=YouTube贴片拦截
+http-request ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event script-path=https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.request.js, requires-body=true, binary-body-mode=true, max-size=-1, timeout=10, tag=YouTube日志处理
+
+[MITM]
+hostname = *.googlevideo.com, youtubei.googleapis.com
