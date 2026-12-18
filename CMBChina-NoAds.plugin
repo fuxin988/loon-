@@ -1,0 +1,20 @@
+#!name = 招商银行去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e9/54/73/e954739f-d10a-2446-3a9c-a6f083f079c6/AppIcon26-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+#!desc = 去开屏与首页横幅：拦 getmarketconfig 开屏配置、graphic 横幅、掌上生活 preCacheAdvertiseSec。skip-proxy 让招行域名直连绕代理检测。需 MitM 信任证书。装后卸载重装招行清缓存冷启动。VPN本地检测无法完全绕过，仍提示请关Loon用招行。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-18
+#!tag = 招商银行,去开屏
+#!type = normal
+#!version = 1.0
+
+[General]
+skip-proxy = *.cmbchina.com
+
+[Rewrite]
+^https?:\/\/webappcfg\.paas\.cmbchina\.com\/(v\d|webappcfg)\/func\/getmarketconfig reject-200
+^https?:\/\/mbmodule-openapi\.paas\.cmbchina\.com\/graphic\/v2\/module\/graphic reject-dict
+^https?:\/\/mbasecc\.(bas|bcs)\.cmbchina\.com\/Edge\/api\/mlife\.clientface\.clientservice\.api\.advertiseService\/preCacheAdvertiseSec reject-dict
+
+[MitM]
+hostname = webappcfg.paas.cmbchina.com, mbmodule-openapi.paas.cmbchina.com, mbasecc.bas.cmbchina.com, mbasecc.bcs.cmbchina.com
