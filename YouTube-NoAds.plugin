@@ -1,13 +1,13 @@
 #!name = YouTube去贴片广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/01/77/e7/0177e7c3-4911-c8e3-3a9f-c3b4c25ccad0/logo_youtube_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/512x512bb.jpg
-#!desc = 极简快速版：只去视频开头贴片广告。initplayback本地空响应回退，不转发第三方服务器；QUIC拦截只限YouTube域名，不用开全局QUIC回退。需Loon 3.5.1(983)+、开MitM和MitM over HTTP/2。装后删旧版重导入，杀掉YouTube冷启动。响应脚本来自Maasea开源项目。
+#!desc = 快速版：去贴片+主页/搜索/视频页下方广告。initplayback本地空响应回退，不转发第三方服务器；QUIC拦截只限YouTube域名，不用开全局QUIC回退。需Loon 3.5.1(983)+、开MitM和MitM over HTTP/2。装后删旧版重导入，杀掉YouTube冷启动。响应脚本来自Maasea开源项目。
 #!author = Muse（响应脚本 Maasea）
 #!system = iOS,iPadOS
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-19
 #!tag = YouTube,去广告,贴片
 #!type = normal
-#!version = 2.1
+#!version = 2.2
 
 [Rule]
 AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT-NO-DROP
@@ -21,7 +21,7 @@ blockShorts = switch,false,tag=屏蔽Shorts按钮
 debug = switch,false,tag=启用调试模式
 
 [Script]
-response if ${url} ~= /^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player(\?.*)?$/ then script("https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.response.js", {${captionLang}, ${blockUpload}, ${blockImmersive}, ${blockShorts}, ${debug}}) with tag="YouTube贴片净化", timeout=10, requires_body=true, binary_body_mode=true
+response if ${url} ~= /^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(player|browse|search|next|guide)(\?.*)?$/ then script("https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.response.js", {${captionLang}, ${blockUpload}, ${blockImmersive}, ${blockShorts}, ${debug}}) with tag="YouTube广告净化", timeout=10, requires_body=true, binary_body_mode=true
 request if ${url} ~= /^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback/ then script("https://raw.githubusercontent.com/fuxin988/loon-/main/yt-init-empty.js") with tag="YouTube贴片回退", timeout=5
 
 [MITM]
