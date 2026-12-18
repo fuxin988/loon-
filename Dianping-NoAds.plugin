@@ -1,31 +1,23 @@
 #!name = 大众点评去广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/82/52/9e/82529ed2-176c-221f-4db6-fbdb099eda6d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.jpeg/512x512bb.jpg
-#!desc = 移除开屏广告、首页运营位、搜索填充推广、弹窗与活动推广。最小范围：只拦广告接口，不拦 Shark/mquic/HTTPDNS 等正常业务通道（v2 整通道拦截导致页面加载不出，已推翻）。不碰登录/下单/支付。需开启 MitM 并信任证书，建议同时开启可莉 HTTPDNS 拦截器依赖。装后删旧版、卸载重装大众点评清缓存冷启动。
+#!desc = v4 推翻重写：先保证页面加载，只拦纯广告接口（开屏配置、开屏素材、adshopping、推广图）。v3 网络错误嫌疑项全部移除：privacy/config、intelliindex、indexopsmodules、awp/s3plus 配置包、ddplus、MitM 通配 *.dianping.com。不碰登录/下单/支付。需开启 MitM 并信任证书。装后删旧版、卸载重装大众点评清缓存冷启动。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-18
 #!tag = 大众点评,去广告
 #!type = normal
-#!version = 3.0
+#!version = 4.0
 
 [Rewrite]
 ^https?:\/\/103\.37\.155\.60\/fetch reject
 ^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack reject
-^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/(?:indexopsmodules|loadsplashconfig) reject
-^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex reject-dict
-^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction reject
+^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/loadsplashconfig reject
 ^https?:\/\/mapi\.dianping\.com\/adshopping reject
 ^https?:\/\/img\.meituan\.net\/goodsawardpic\/\w+\.gif reject-img
-^https?:\/\/p\.meituan\.com\/api\/privacy\/config reject
-^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement reject-dict
 ^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion reject
-^https?:\/\/www\.dpfile\.com\/app\/fecommonservice-lottie\/ugc-write-done\/media reject
-^https?:\/\/catfront\.dianping\.com\/api\/metric\?v=\d&p=rn_gcbu_mrn-joy-poidetail reject
-^https?:\/\/awp-assets\.meituan\.net\/hfe\/fep\/\w+\.json reject
-^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf reject
+^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement reject-dict
 ^https?:\/\/p\d\.meituan\.net\/nrpresourcevenus\/\w+\.gif reject-img
 ^https?:\/\/p\d\.meituan\.net\/travelcube\/(?!c129a661)\w+\.gif reject-img
-^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/(?:ehc|titansx|ddblue|edfu)\/ reject
 
 [MitM]
-hostname = 103.37.155.60, *.dianping.com, img.meituan.net, p.meituan.com, rms.meituan.com, www.dpfile.com, awp-assets.meituan.net, s3plus.meituan.net, p*.meituan.net, ddplus.meituan.net
+hostname = 103.37.155.60, catdot.dianping.com, mapi.dianping.com, img.meituan.net, www.dpfile.com, rms.meituan.com, p*.meituan.net
