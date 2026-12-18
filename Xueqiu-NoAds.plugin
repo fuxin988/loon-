@@ -6,10 +6,11 @@
 #!date = 2026-12-18
 #!tag = 雪球,去广告
 #!type = normal
-#!version = 1.0
+#!version = 1.1
 
 [Rule]
 DOMAIN-SUFFIX, ad.xueqiu.com, REJECT
+DOMAIN-SUFFIX, promo.xueqiu.com, REJECT
 
 [Rewrite]
 ^https:\/\/api\.xueqiu\.com\/snowpard\/launch_strategy\/query\.json reject-dict
@@ -20,5 +21,8 @@ DOMAIN-SUFFIX, ad.xueqiu.com, REJECT
 ^https:\/\/api\.xueqiu\.com\/livestream\/structure\/live\/hotCard\.json reject-dict
 ^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.*home_visitor_relation_config reject-dict
 
+^https:\/\/(api|promo)\.xueqiu\.com\/promotion\/(display_cache|display_ad|feed_display|search_ad) reject
+^https:\/\/api\.xueqiu\.com\/brand\/search\/v1\.json reject
+
 [MitM]
-hostname = api.xueqiu.com, open.xueqiu.com, stock.xueqiu.com
+hostname = api.xueqiu.com, open.xueqiu.com, stock.xueqiu.com, promo.xueqiu.com
