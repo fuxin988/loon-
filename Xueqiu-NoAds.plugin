@@ -1,30 +1,34 @@
 #!name = 雪球去广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3a/a6/6a/3aa66a20-730e-e845-e0ee-f9d3abe631cb/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
-#!desc = 移除开屏、横幅、新用户定向、股票/基金精选与直播推荐。不碰行情/交易/登录。需开启 MitM 并信任证书。装后删旧版、卸载重装雪球清缓存冷启动。
+#!desc = 移除开屏、横幅、新用户定向、股票/基金精选与直播推荐。内置 HTTPDNS 拦截逼回域名通道（雪球直连IP绕过重写的根因）。不碰行情/交易/登录。需开启 MitM 并信任证书。装后删旧版、卸载重装雪球清缓存冷启动。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-18
 #!tag = 雪球,去广告
 #!type = normal
-#!version = 1.2
+#!version = 2.0
 
 [Rule]
+# HTTPDNS 拦截：逼雪球回系统DNS域名通道，否则直连IP绕过 MitM 重写
+DOMAIN, httpdns.alicdn.com, REJECT
+DOMAIN, httpdns-api.aliyuncs.com, REJECT
+DOMAIN, httpdns-sc.aliyuncs.com, REJECT
+IP-CIDR, 203.107.1.0/24, REJECT, no-resolve
 AND,((DOMAIN-SUFFIX,xueqiu.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,imedao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 DOMAIN-SUFFIX, ad.xueqiu.com, REJECT
 DOMAIN-SUFFIX, promo.xueqiu.com, REJECT
 
 [Rewrite]
-^https:\/\/api\.xueqiu\.com\/snowpard\/launch_strategy\/query\.json reject-dict
-^https:\/\/api\.xueqiu\.com\/lightsnow\/launch\/plan\/bee\/query\.json reject-dict
-^https:\/\/api\.xueqiu\.com\/lightsnow\/optional\/banner\/query\.json reject-dict
-^https:\/\/api\.xueqiu\.com\/recommend-proxy\/card\/(zj_card|portfolio_tab_symbol)\.json reject-dict
-^https:\/\/stock\.xueqiu\.com\/v5\/stock\/group\/recommend\/default\/list\.json reject-dict
-^https:\/\/api\.xueqiu\.com\/livestream\/structure\/live\/hotCard\.json reject-dict
-^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.*home_visitor_relation_config reject-dict
-
-^https:\/\/(api|promo)\.xueqiu\.com\/promotion\/(display_cache|display_ad|feed_display|search_ad) reject
-^https:\/\/api\.xueqiu\.com\/brand\/search\/v1\.json reject
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/snowpard/launch_strategy/query\.json reject-dict
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/lightsnow/launch/plan/bee/query\.json reject-dict
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/lightsnow/optional/banner/query\.json reject-dict
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/recommend-proxy/card/(?:zj_card|portfolio_tab_symbol)\.json reject-dict
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/v5/stock/group/recommend/default/list\.json reject-dict
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/livestream/structure/live/hotCard\.json reject-dict
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/mpaas/config/content\?.*(?:home_visitor_relation_config|cube_detail_bottom_operation_trade_button) reject-dict
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/promotion/(?:display_cache|display_ad|feed_display|search_ad) reject
+^https:\/\/(?:(?:api|open|stock|promo)\.xueqiu\.com|(?:39\.103\.79\.14|39\.106\.97\.84|47\.95\.49\.75|101\.201\.62\.20|101\.201\.62\.26|101\.201\.175\.228|124\.250\.48\.3|182\.92\.145\.50|182\.92\.251\.113))/brand/search/v1\.json reject
 
 [MitM]
-hostname = api.xueqiu.com, open.xueqiu.com, stock.xueqiu.com, promo.xueqiu.com
+hostname = *.xueqiu.com, xueqiu.com, 39.103.79.14, 39.106.97.84, 47.95.49.75, 101.201.62.20, 101.201.62.26, 101.201.175.228, 124.250.48.3, 182.92.145.50, 182.92.251.113
