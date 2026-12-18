@@ -1,0 +1,23 @@
+#!name = 美团外卖去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b6/97/73/b69773c3-7e4b-7da7-538a-b55f1476da3a/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+#!desc = 只去开屏：脚本清 loadInfo/openscreen/startpicture 广告数组保留必需配置，拦开屏素材。需 MitM 并信任证书，配合可莉 HTTPDNS 拦截器。装后卸载重装美团外卖清缓存冷启动。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-18
+#!tag = 美团外卖,去开屏
+#!type = normal
+#!version = 1.0
+
+[Rule]
+DOMAIN-SUFFIX, mads.meituan.com, REJECT
+DOMAIN-SUFFIX, ad.e.waimai.sankuai.com, REJECT
+
+[Rewrite]
+^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d+\/\w+\/linglong\/\w+\.(gif|jpg|mp4) reject-img
+^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg reject-img
+
+[Script]
+http-response ^https?:\/\/wmapi\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)(\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/meituan-waimai-splash.js?v=1,requires-body=true,tag=美团外卖去开屏
+
+[MitM]
+hostname = wmapi.meituan.com, s3plus.meituan.net, flowplus.meituan.net, img.meituan.net
