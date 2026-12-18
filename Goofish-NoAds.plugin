@@ -1,11 +1,12 @@
 #!name = 闲鱼去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d0/20/fa/d020fad5-064c-42f9-3381-ad2481e05b79/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
 #!desc = 去开屏广告、我的页去猜你喜欢。需开启 MitM 并信任证书。装后清闲鱼缓存冷启动。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-17
 #!tag = 闲鱼,去广告,开屏
 #!type = normal
-#!version = 4.0
+#!version = 4.1
 
 [Rule]
 AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch"),(USER-AGENT,"%E9%97%B2%E9%B1%BC*")),REJECT

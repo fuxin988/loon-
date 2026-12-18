@@ -1,4 +1,5 @@
 #!name = 网易云音乐去广告+去开屏
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/98/fe/6d/98fe6de3-0bc8-129d-2c35-2be925b479e2/appIconNew-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
 #!desc = 合并版：可莉版全部屏蔽（信息流/评论区/发现页/我的页面广告与界面自定义）+ 专去开屏（广告配置接口与素材域名）。装上清一次网易云缓存后冷启动。需开启MitM与脚本并信任证书。
 #!author = Muse（合并 RuCu6/Keywos 可莉版规则）
 #!system = iOS,iPadOS
@@ -6,7 +7,7 @@
 #!date = 2026-12-17
 #!tag = 去广告,网易云音乐
 #!type = normal
-#!version = 2.0
+#!version = 2.1
 
 [Argument]
 MY=switch, false, true, tag=[隐藏底栏]漫游标签, desc=

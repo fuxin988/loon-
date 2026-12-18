@@ -1,11 +1,12 @@
 #!name = 1688去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/21/49/75/2149750a-97ed-fe81-156f-a53161d440a0/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg
 #!desc = 拦截1688 App开屏广告、启动弹窗和开屏素材预下载。需要开启Loon的MitM与复写，并信任Loon证书。更新后请先清除1688缓存（或重装1688）删掉已预下载的开屏素材，再冷启动测试。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-17
 #!tag = 去广告,1688,开屏广告
 #!type = normal
-#!version = 2.0
+#!version = 2.1
 
 [Rewrite]
 # 1688广告服务接口（开屏配置下发，含版本后缀）

@@ -1,11 +1,12 @@
 #!name = 京东去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/aa/22/0b/aa220b2c-8222-cce8-2101-b743dcf9cda2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
 #!desc = 去开屏、我的页去为你推荐/潮流好货。装后卸载重装京东，不要与 Hey京东 同时开。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-17
 #!tag = 京东,去广告,开屏
 #!type = normal
-#!version = 17.0
+#!version = 17.1
 
 [Rule]
 AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
