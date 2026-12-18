@@ -1,32 +1,12 @@
 #!name = 大众点评去广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/82/52/9e/82529ed2-176c-221f-4db6-fbdb099eda6d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.jpeg/512x512bb.jpg
-#!desc = 移除开屏广告、首页运营位、搜索填充推广、弹窗与活动推广。内置美团 HTTPDNS/Shark私有协议/QUIC 拦截逼回域名HTTPS通道（直连IP绕过重写的根因，同雪球教训）。不碰登录/下单/支付。需开启 MitM 并信任证书。装后删旧版、卸载重装大众点评清缓存冷启动。
+#!desc = 移除开屏广告、首页运营位、搜索填充推广、弹窗与活动推广。最小范围：只拦广告接口，不拦 Shark/mquic/HTTPDNS 等正常业务通道（v2 整通道拦截导致页面加载不出，已推翻）。不碰登录/下单/支付。需开启 MitM 并信任证书，建议同时开启可莉 HTTPDNS 拦截器依赖。装后删旧版、卸载重装大众点评清缓存冷启动。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-18
 #!tag = 大众点评,去广告
 #!type = normal
-#!version = 2.0
-
-[Rule]
-# HTTPDNS 拦截（美团系）：逼回系统DNS域名通道，否则直连IP绕过 MitM 重写
-DOMAIN, httpdns.meituan.com, REJECT
-DOMAIN, httpdnsvip.meituan.com, REJECT
-DOMAIN, httpdnsmultiapi.meituan.com, REJECT
-DOMAIN, httpdnsmultiapivip.meituan.com, REJECT
-DOMAIN, dnspod.meituan.httpdns.qcloud.com, REJECT
-DOMAIN, dnspod.meituan.httpdns.start.qcloud.com, REJECT
-IP-CIDR, 202.90.108.13/32, REJECT, no-resolve
-IP-CIDR, 202.90.110.46/32, REJECT, no-resolve
-# Shark/CIP 私有协议与 QUIC：逼回 HTTPS（成熟美团插件同法）
-DOMAIN, shark.dianping.com, REJECT
-DOMAIN, shark-dp.meituan.com, REJECT
-DOMAIN-KEYWORD, mquic-, REJECT
-AND,((DOMAIN-SUFFIX,dianping.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
-# 开屏素材 IP 直连
-IP-CIDR, 103.37.155.60/32, REJECT, no-resolve
+#!version = 3.0
 
 [Rewrite]
 ^https?:\/\/103\.37\.155\.60\/fetch reject
@@ -35,7 +15,7 @@ IP-CIDR, 103.37.155.60/32, REJECT, no-resolve
 ^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex reject-dict
 ^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction reject
 ^https?:\/\/mapi\.dianping\.com\/adshopping reject
-^https?:\/\/img\.meituan\.net\/(?:dpmobile|goodsawardpic)\/ reject-img
+^https?:\/\/img\.meituan\.net\/goodsawardpic\/\w+\.gif reject-img
 ^https?:\/\/p\.meituan\.com\/api\/privacy\/config reject
 ^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement reject-dict
 ^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion reject
@@ -45,7 +25,7 @@ IP-CIDR, 103.37.155.60/32, REJECT, no-resolve
 ^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf reject
 ^https?:\/\/p\d\.meituan\.net\/nrpresourcevenus\/\w+\.gif reject-img
 ^https?:\/\/p\d\.meituan\.net\/travelcube\/(?!c129a661)\w+\.gif reject-img
-^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/(?:ehc|titansx|ddblue|edfu|picassovc)\/ reject
+^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/(?:ehc|titansx|ddblue|edfu)\/ reject
 
 [MitM]
 hostname = 103.37.155.60, *.dianping.com, img.meituan.net, p.meituan.com, rms.meituan.com, www.dpfile.com, awp-assets.meituan.net, s3plus.meituan.net, p*.meituan.net, ddplus.meituan.net
