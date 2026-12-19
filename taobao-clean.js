@@ -21,10 +21,23 @@
     return out;
   }
 
+  // 底栏零接触：bottomBar/tabBar 等底栏配置（含左下角火箭首页按钮的跳转配置）
+  // 一律不删、不递归、不摘引用。红包浮条 bottomfloat/floatbar 不在此列，仍按广告删。
+  function isProtectedKey(k) {
+    return /^(bottom_?bar|tab_?bar|bottom_?tab|tab_?list|navigation_?bar|nav_?bar|foot_?bar)$/i.test(String(k));
+  }
+  function isBottomBarBizCode(bc) {
+    if (bc.indexOf("bottomfloat") >= 0 || bc.indexOf("floatbar") >= 0) return false;
+    return bc.indexOf("bottombar") >= 0 || bc.indexOf("bottom_bar") >= 0 ||
+      bc.indexOf("tabbar") >= 0 || bc.indexOf("tab_bar") >= 0 ||
+      bc.indexOf("navigation") >= 0 || bc.indexOf("navbar") >= 0;
+  }
+
   function isJunkSection(sec) {
     if (!sec || typeof sec !== "object") return false;
     var bc = String(sec.sectionBizCode || "").toLowerCase();
     if (bc === "categorytab" || bc === "dxsearchbar" || bc === "mainandsubseparator") return false;
+    if (isBottomBarBizCode(bc)) return false;
     var tpl = String((sec.template && sec.template.name) || "").toLowerCase();
     if (tpl.indexOf("wind_vane") >= 0 || tpl.indexOf("rank_card") >= 0 ||
         tpl.indexOf("billboard") >= 0 || tpl.indexOf("feedback_collection") >= 0 ||
@@ -84,7 +97,7 @@
         }
         return;
       }
-      for (var k in o) walk(o[k], depth + 1);
+      for (var k in o) { if (isProtectedKey(k)) continue; walk(o[k], depth + 1); }
     })(root, 0);
     return removed;
   }
@@ -169,6 +182,7 @@
         return;
       }
       for (var k in o) {
+        if (isProtectedKey(k)) continue;
         if (set[k]) { delete o[k]; changed = true; continue; }
         walk(o[k], depth + 1);
       }
@@ -185,7 +199,8 @@
     return ids;
   }
 
-  var POP_KEYS = ["popDatas", "popData", "floatBar", "bottomBar", "couponFloat", "poplayer", "overlays"];
+  // 注意：bottomBar 是底栏配置（火箭首页按钮等），绝不能放进弹窗删除名单
+  var POP_KEYS = ["popDatas", "popData", "floatBar", "couponFloat", "poplayer", "overlays"];
 
   function purifyHome(root) {
     var changed = false;

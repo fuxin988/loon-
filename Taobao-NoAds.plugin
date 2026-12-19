@@ -3,7 +3,7 @@
 #!author = fuxin988
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
 #!date = 2026-12-19
-#!version = 3.0
+#!version = 3.1
 
 [Rule]
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
@@ -30,7 +30,7 @@ DOMAIN,mtl.alibaba-inc.com,REJECT-NO-DROP
 ^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\. header-del available-dictionary Available-Dictionary x-zstd X-Zstd
 
 [Script]
-http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=3.0, requires-body=true, timeout=30, tag=淘宝首页卡片清洗
+http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=3.1, requires-body=true, timeout=30, tag=淘宝首页卡片清洗
 
 [Mitm]
 hostname = *.gds.alibabadns.com, acs.m.taobao.com, guide-acs.m.taobao.com
