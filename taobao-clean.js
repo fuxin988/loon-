@@ -1,15 +1,49 @@
-// 淘宝首页净化 v1.0（导购流版，自写实现）
+// 淘宝首页净化 v4.0（导购流版，自写实现）
 // 只处理 guide-acs 首页接口：删直播/百亿补贴/秒杀三卡、活动会场楼层、金刚区、红包浮条/弹窗，
 // 顶部频道只留关注/推荐，搜索框清滚动热词；商品流（guess/已售）保留。交易流 trade-acs 不碰。
 (function () {
   try {
     if (typeof $response === "undefined" || !$response || !$response.body) { $done({}); return; }
     var body = $response.body;
-    if (typeof body !== "string") { $done({}); return; }
+    if (typeof body !== "string" || !body) { $done({}); return; }
+    var out = cleanBody(body);
+    if (out === null) {
+      // SSE 分块响应：逐块清洗后拼回
+      var parts = body.split(/\r?\n/);
+      var any = false;
+      var rebuilt = parts.map(function (line) {
+        var m = line.match(/^(data:\s*)([\s\S]*)$/);
+        var payload = m ? m[2] : line;
+        if (!payload || payload.charAt(0) !== "{") return line;
+        var r = cleanBody(payload);
+        if (r === null) return line;
+        any = true;
+        return (m ? m[1] : "") + r;
+      });
+      if (!any) { $done({}); return; }
+      out = rebuilt.join("\n");
+    }
+    var doneObj = { body: out };
+    try {
+      var hdrs = $response.headers || {};
+      for (var hk in hdrs) {
+        if (hk.toLowerCase() === "x-bin-length") {
+          var nh = {};
+          for (var k2 in hdrs) nh[k2] = hdrs[k2];
+          nh[hk] = String(unescape(encodeURIComponent(out)).length);
+          doneObj.headers = nh;
+        }
+      }
+    } catch (e2) {}
+    $done(doneObj);
+    return;
+
+    function cleanBody(body) {
     // 关键词预检：无目标标记零解析直通，避免拖慢商品流分页
-    if (!/categorytab|dxsearchbar|淘宝直播|百亿补贴|淘宝秒杀|礼遇|红包|bottomfloat|poplayer|kingkong|gongge|huichang|homePagePop/.test(body)) { $done({}); return; }
-    var root = JSON.parse(body);
-    if (!root || !root.data || typeof root.data !== "object") { $done({}); return; }
+    if (!/categorytab|dxsearchbar|淘宝直播|百亿补贴|淘宝秒杀|礼遇|红包|bottomfloat|poplayer|kingkong|gongge|huichang|homePagePop|topViewSplash/.test(body)) return null;
+    var root;
+    try { root = JSON.parse(body); } catch (e3) { return null; }
+    if (!root || !root.data || typeof root.data !== "object") return null;
     var changed = false;
 
     function collectText(node, limit) {
@@ -82,7 +116,12 @@
     function stripPops(obj) {
       if (!obj || typeof obj !== "object") return;
       if (Array.isArray(obj.homePagePopDatas) && obj.homePagePopDatas.length) { obj.homePagePopDatas = []; changed = true; }
-      POP_KEYS.forEach(function (k) { if (obj[k]) { delete obj[k]; changed = true; } });
+      POP_KEYS.forEach(function (k) {
+        var v = obj[k];
+        if (Array.isArray(v) && v.length) { obj[k] = []; changed = true; }
+        else if (v && typeof v === "object") { obj[k] = {}; changed = true; }
+        else if (typeof v === "string" && v) { obj[k] = ""; changed = true; }
+      });
       var tvs = obj.topViewSplashSection;
       if (tvs && typeof tvs === "object") {
         if (Array.isArray(tvs.sections) && tvs.sections.length) { tvs.sections = []; changed = true; }
@@ -114,8 +153,9 @@
       }
     }
     stripPops(root.data);
-    if (!changed) { $done({}); return; }
-    $done({ body: JSON.stringify(root) });
+    if (!changed) return null;
+    return JSON.stringify(root);
+    }
   } catch (e) {
     $done({});
   }

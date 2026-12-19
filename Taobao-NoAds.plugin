@@ -1,36 +1,60 @@
-#!name = 淘宝首页去广告
+#!name = 淘宝去广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
-#!desc = v1.0 导购流版：只处理 guide-acs 首页，删淘宝直播/百亿补贴/淘宝秒杀三卡、活动会场楼层、金刚区、底部红包浮条与弹窗，顶部频道只留关注/推荐，搜索框清滚动热词，保留商品流。交易流 trade-acs（商详/购物车/订单/支付）不碰，避免冷启动降级延迟。需开启 MitM 并信任证书。装后卸载重装淘宝清缓存冷启动；与淘宝闪购插件可共存（接口不重叠）。
+#!desc = v4.0 导购流版（只去广告、无比价）：去开屏广告（splash.awesome.get+老开屏接口回空、弹窗模板回空、QUIC/HTTPDNS配套堵预下载）+去首页上方卡片贴图广告（直播/百亿补贴/秒杀三卡、活动会场楼层、金刚区、红包浮条/弹窗，频道只留关注/推荐，搜索框清热词，保留商品流）。只碰导购网关 guide-acs/acs 及其 gds 后缀域名，交易流 trade-acs（商详/购物车/订单/支付）不碰，保冷启动秒开。需开启 MitM 并信任证书，插件排可莉广告过滤器上方。装后删旧版导入，卸载重装淘宝清缓存冷启动（已预下载开屏素材/首页楼层在本地，不清会继续显示）。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-19
-#!tag = 淘宝,去广告,首页
+#!tag = 淘宝,去广告,开屏,首页
 #!type = normal
-#!version = 1.0
+#!version = 4.0
 
 [Rule]
-# 导购网关私有协议/QUIC 逼回 HTTPS，否则首页接口绕过 MitM（只限 guide-acs，不动 trade-acs 交易流）
+# 直连保护：登录令牌/上传/互动域名不进代理，防误伤（杏九同款）
+DOMAIN,atoken.m.taobao.com,DIRECT
+DOMAIN,ossgw.alicdn.com,DIRECT
+DOMAIN,hudong.alicdn.com,DIRECT
+# 导购网关私有协议/QUIC 逼回 HTTPS，否则开屏/首页接口绕过 MitM（只限 guide-acs，不动 trade-acs 交易流）
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-# 阿里 HTTPDNS 调度拦截，防直连 IP 绕开 MitM
+# gds 后缀域名层：网关的 .gds.alibabadns.com 形式同规则，缺这层脚本看不到请求（杏九 Loon 版配套）
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+# QUIC 全域逼回 HTTPS：开屏配置/素材预下载走 QUIC 会绕过 MitM 落本地，过0点首开播缓存
+AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,alicdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,aliyuncs.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,alibaba.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+# 阿里 HTTPDNS 调度拦截（含 IP 直连形式），防直连 IP 绕开 MitM
 DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
+DOMAIN,amdc.wapa.taobao.com,REJECT-NO-DROP
 DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP
 URL-REGEX,^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch,REJECT-NO-DROP
 DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
 # 广告联盟/埋点
 DOMAIN-SUFFIX,tanx.com,REJECT-NO-DROP
 DOMAIN,adashx.m.taobao.com,REJECT-NO-DROP
+DOMAIN,h-adashx.ut.taobao.com,REJECT-NO-DROP
+DOMAIN,adashbc.ut.taobao.com,REJECT-NO-DROP
+DOMAIN,adashxgc.ut.taobao.com,REJECT-NO-DROP
+DOMAIN,mtl.alibaba-inc.com,REJECT-NO-DROP
 
 [Rewrite]
-# 剥字典压缩协商头，响应回明文 JSON 脚本才能清洗（只限 guide-acs 首页网关）
-^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/ header-del available-dictionary
-^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/ header-del x-zstd
-^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/ header-replace Accept-Encoding gzip
+# 剥字典压缩协商头（大小写两种），响应回明文 JSON 脚本才能清洗；导购网关含 gds 后缀形式
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.gds\.alibabadns\.com)?\/gw\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.gds\.alibabadns\.com)?\/gw\/ header-replace Accept-Encoding gzip
+# 开屏主接口回空字典（杏九同款 reject-dict，空 body 会触发解析失败回退本地缓存）
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.gds\.alibabadns\.com)?\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get\/ reject-dict
+# 老开屏接口回空（fmz200/Hey 清单）
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.gds\.alibabadns\.com)?\/gw\/mtop\.(?:alibaba\.advertisementservice\.[^/?]+|alimama\.etao\.config\.query|etao\.noah\.query)\/ reject-dict
+# 弹窗模板域回空
+^https?:\/\/poplayer\.template\.alibaba\.com\/ reject-dict
 # 首页弹窗/浮层配置回空
-^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(?:auge\.delivery\.private\.popup\.control|social\.pop\.get|wireless\.home\.pop\.fatigue\.record|homepage\.miniapp\.secondfloor\.getconfig)\/ reject-dict
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.gds\.alibabadns\.com)?\/gw\/mtop\.taobao\.(?:auge\.delivery\.private\.popup\.control|social\.pop\.get|wireless\.home\.pop\.fatigue\.record|homepage\.miniapp\.secondfloor\.getconfig)\/ reject-dict
 
 [Script]
-http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=1.0, requires-body=true, timeout=10, tag=淘宝首页净化
+http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.gds\.alibabadns\.com)?\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=4.0, requires-body=true, timeout=10, tag=淘宝首页净化
 
 [MitM]
-hostname = guide-acs.m.taobao.com
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, *.gds.alibabadns.com, poplayer.template.alibaba.com
