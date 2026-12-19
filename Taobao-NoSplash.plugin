@@ -1,0 +1,35 @@
+#!name = 淘宝去开屏广告
+#!desc = v1.0 单独版，只去淘宝开屏广告，不碰首页卡片/顶栏/热词/底栏，淘字火箭与下拉刷新不受影响。过24点首开兜底：开屏配置接口持续回空+开屏视频脚本清洗，预下载拿不到投放指令、素材落不了本地；通道层精确主机逼回HTTPS防预下载绕过MitM，AMDC按淘宝appkey门控。与1688/淘宝闪购插件互不干扰：无全后缀规则、无amdc整域名拒、不碰1688的getadv与闪购bootup。需开MitM信任证书。装后删旧版导入，卸载重装淘宝清已落本地开屏素材冷启动；之后预下载链路全堵，过0点首开无开屏。
+#!author = fuxin988
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
+#!date = 2026-12-19
+#!version = 1.0
+
+[Rule]
+# 共享通道层（与1688/淘宝闪购逐字相同，幂等重复）：精确主机QUIC/私有协议逼回HTTPS，防开屏预下载绕过MitM
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+# 登录令牌/上传直连保护（精确主机）
+DOMAIN,atoken.m.taobao.com,DIRECT
+DOMAIN,ossgw.alicdn.com,DIRECT
+DOMAIN,hudong.alicdn.com,DIRECT
+
+[Rewrite]
+# AMDC调度按淘宝appkey门控，不整域名拒、不影响其他阿里系App
+^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790 reject
+# 剥压缩头只限开屏视频接口，保证脚本拿到明文JSON；不碰首页接口
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.cloudvideo\.video\.query\/ header-replace Accept-Encoding gzip
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.cloudvideo\.video\.query\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+# 配置层：淘宝开屏配置独占接口回空字典，预下载与实时请求都拿不到投放指令（杏九同款）
+^https://(acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/ reject-dict
+
+[Script]
+# 开屏视频：响应清洗保留结构（fmz200同款手法），duration置0、素材清空、时间推远，客户端跳过
+http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.cloudvideo\.video\.query\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-splash.js?v=4.0, requires-body=true, timeout=10, tag=淘宝开屏视频清洗
+
+[Mitm]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, guide-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com
