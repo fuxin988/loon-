@@ -1,0 +1,20 @@
+#!name = 谷歌搜索重定向
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b8/46/ba/b846ba8e-5fec-0db3-290f-d779a78f016d/SuperG_ios26-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-0-0-85-220.png/512x512bb.jpg
+#!desc = 解决 Safari 地址栏谷歌搜索跳 google.cn 提示页：google.cn / www.google.cn 请求 302 重定向到 www.google.com，路径与查询参数原样保留。只拒这两个域名的 UDP/QUIC 逼回 TCP 以便 MitM 重写，不影响 google.com 及其他流量。需 Loon 3.5.1(978)+、开 MitM 信任证书。
+#!author = Muse
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-19
+#!tag = 谷歌,搜索,重定向
+#!type = normal
+#!version = 1.0
+
+[Rule]
+AND,((DOMAIN,google.cn),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,www.google.cn),(PROTOCOL,UDP)),REJECT
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/(www\.)?google\.cn(?=[\/?#]|$)/i then redirect(302, "https://www.google.com")
+
+[MitM]
+hostname = google.cn, www.google.cn
