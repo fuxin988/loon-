@@ -1,0 +1,26 @@
+#!name=微信公众号去广告
+#!desc=v1.0自写修复版：失效根源是微信直连插件把广告域wxs.qq.com抢成DIRECT、排在可莉版前面REJECT不生效。本版广告域整拒+公众号6接口回空+mp.weixin只拒UDP/QUIC逼回TCP过MitM。必须排在微信直连/大陆全直连上方，删旧可莉版。需开MitM信任证书。不碰聊天/支付/小程序业务。
+#!author=fuxin988
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple113/v4/0f/bc/3c/0fbc3c2a-f664-c4e3-bda2-970146031f0e/source/512x512bb.jpg
+#!version=1.0
+#!date=2026-12-19 21:50:00
+
+[Rule]
+# 微信广告投放主域整拒（必须排微信直连上方，否则DIRECT先命中）
+DOMAIN-SUFFIX,wxs.qq.com,REJECT
+DOMAIN,wxsmsdy.video.qq.com,REJECT
+# 广点通/GDT广告联盟
+DOMAIN-SUFFIX,pgdt.gtimg.cn,REJECT
+DOMAIN-SUFFIX,pgdt.ugdtimg.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,tangram.e.qq.com,REJECT
+# mp.weixin只拒UDP/QUIC逼回TCP过MitM，TCP文章业务不动
+AND,((DOMAIN,mp.weixin.qq.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+
+[Rewrite]
+# 公众号文章广告/商品推广/底部瀑布流/相关文章/相关搜索/埋点 回空JSON
+request if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/(getappmsgad|cps_product_info|masonryfeed|relatedarticle|relatedsearchword|jsmonitor)/i then reject_dict(200)
+
+[MITM]
+hostname = mp.weixin.qq.com

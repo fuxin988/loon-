@@ -3,16 +3,15 @@
 #!desc = 微信相关域名全部强制 DIRECT 直连，防微信流量被规则送进海外节点导致顶部「收取中」一直转圈、消息同步慢。域名清单对照 blackmatrix7 WeChat 规则集，只含腾讯微信域名，不含整个 qq.com。导入后把本插件排在插件列表靠前位置，杀掉微信冷启动验证。只解决流量绕海外这一类成因，后台杀进程/微信自身同步问题不在此列。
 #!author = Muse
 #!system = iOS,iPadOS
-#!date = 2026-12-19
+#!date = 2026-12-19 21:50:00
 #!tag = 微信,直连
 #!type = normal
-#!version = 1.0
+#!version = 1.1
 
 [Rule]
 # 微信主域名与长连接
 DOMAIN-SUFFIX,weixin.qq.com,DIRECT
 DOMAIN-SUFFIX,wx.qq.com,DIRECT
-DOMAIN-SUFFIX,wxs.qq.com,DIRECT
 DOMAIN-SUFFIX,weixin.com,DIRECT
 DOMAIN-SUFFIX,wechat.com,DIRECT
 DOMAIN,weixin110.qq.com,DIRECT
