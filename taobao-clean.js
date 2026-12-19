@@ -33,7 +33,10 @@
       lk.indexOf("navigation") >= 0 || lk.indexOf("navbar") >= 0 || lk.indexOf("nav_bar") >= 0 ||
       lk.indexOf("footbar") >= 0 || lk.indexOf("foot_bar") >= 0 || lk.indexOf("maintab") >= 0 ||
       lk.indexOf("main_tab") >= 0 || lk.indexOf("frametab") >= 0 || lk.indexOf("frame_tab") >= 0 ||
-      lk.indexOf("launchbar") >= 0 || lk.indexOf("home_tab") >= 0 || lk.indexOf("hometab") >= 0;
+      lk.indexOf("launchbar") >= 0 || lk.indexOf("home_tab") >= 0 || lk.indexOf("hometab") >= 0 ||
+      lk.indexOf("skin") >= 0 || lk.indexOf("theme") >= 0 || lk.indexOf("atmosphere") >= 0 ||
+      lk.indexOf("dressup") >= 0 || lk.indexOf("dress_up") >= 0 || lk.indexOf("tabicon") >= 0 ||
+      lk.indexOf("tab_icon") >= 0;
   }
   // 底栏内容指纹：同时含购物车+我的淘宝的子树就是底栏，任何清洗都不进。
   function hasBottomMarkers(node) {
@@ -55,6 +58,10 @@
     if (isBottomBarBizCode(bc)) return false;
     if (hasBottomMarkers(sec)) return false;
     var tpl = String((sec.template && sec.template.name) || "").toLowerCase();
+    // 底栏皮肤零接触：桃字活动皮肤/主题氛围配置若以 section 下发
+    // （bizCode/模板名带 skin/theme/atmosphere/dress），整段保留，
+    // 删了客户端回退默认火箭且刷新动作失效。
+    if (/skin|theme|atmosphere|dress/.test(bc) || /skin|theme|atmosphere|dress/.test(tpl)) return false;
     if (tpl.indexOf("wind_vane") >= 0 || tpl.indexOf("rank_card") >= 0 ||
         tpl.indexOf("billboard") >= 0 || tpl.indexOf("feedback_collection") >= 0 ||
         tpl.indexOf("item_common_ip_image") >= 0 || tpl.indexOf("marketing_ip_card") >= 0) return true;
@@ -113,6 +120,7 @@
             o.splice(i, 1); removed++; continue;
           }
           if (el && typeof el === "object" && hasBottomMarkers(el)) continue;
+          if (el && typeof el === "object" && Object.keys(el).some(function (k) { return /skin|atmosphere/i.test(k); })) continue;
           walk(el, depth + 1);
         }
         return;
@@ -228,9 +236,9 @@
     return ids;
   }
 
-  // 注意：底栏配置绝不能放进弹窗删除名单；floatBar 键也已移出
-  // （红包浮条靠 section bizCode 删除，不删键，避免误伤底栏浮层配置）
-  var POP_KEYS = ["popDatas", "popData", "couponFloat", "poplayer", "overlays"];
+  // 弹窗/浮层键零接触：overlays/poplayer/homePagePopDatas 可能承载
+  // 底栏活动皮肤（桃字按钮）下发，删了回退默认火箭且再点不刷新。
+  // 只删首页上方卡片 section，不删任何浮层/弹窗键。
 
   // light=true 为二次拉取（refresh/update/recommend）：只删显式广告 section
   // 与嵌套子卡，ext/弹窗键/顶栏/热词/悬空引用一律零接触，防 delta 合并污染底栏。
@@ -247,10 +255,6 @@
         ["base", "delta"].forEach(function (branch) {
           var b = cobj[branch];
           if (!b || typeof b !== "object") return;
-          if (!light) {
-            if (Array.isArray(b.homePagePopDatas) && b.homePagePopDatas.length) { b.homePagePopDatas = []; changed = true; }
-            POP_KEYS.forEach(function (pk) { if (b[pk]) { delete b[pk]; changed = true; } });
-          }
           // ext 全接口零接触：底栏/返回首页配置可能挂在 ext 下，不再改写任何 ext 字段
           if (!Array.isArray(b.sections)) return;
           var next = [];
@@ -271,11 +275,6 @@
           // pageParams / 分页游标一律不碰
         });
       }
-    }
-    if (!light) {
-      ["pop", "pops"].concat(POP_KEYS).forEach(function (k) {
-        if (root.data[k]) { delete root.data[k]; changed = true; }
-      });
     }
     if (trimNested(root.data) > 0) changed = true;
     if (!light && stripDanglingRefs(root.data, removedIds)) changed = true;
