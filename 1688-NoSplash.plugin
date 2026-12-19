@@ -22,7 +22,6 @@ URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-
 [Rewrite]
 # 开屏配置双域回空字典（fmz200同款reject_dict，空body会触发解析失败回退缓存）
 ^https://(acs|guide-acs)\.m\.taobao\.com/gw/mtop\.alibaba\.advertisementservice\.[^/?]+ reject-dict
-^https://(acs|guide-acs)\.m\.taobao\.com/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get reject-dict
 ^https://(acs|guide-acs)\.m\.taobao\.com/gw/mtop\.taobao\.cloudvideo\.video\.query reject-dict
 ^https://poplayer\.template\.alibaba\.com/[^/]+\.json reject-dict
 # 开屏素材预下载全屏图（补cbu01/g域，尺寸含新机型，允许查询参数）
