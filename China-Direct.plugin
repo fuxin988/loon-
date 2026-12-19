@@ -1,0 +1,33 @@
+#!name = 大陆全直连
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/30/39/31/3039318e-fee6-e267-7ebf-3d5e87beb129/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!desc = 大陆流量全部 DIRECT 直连兜底：.cn 域名、局域网、以及解析 IP 归属大陆（GEOIP,CN）的请求一律直连，不再靠域名名单逐个收录，抖音 CDN 这类名单外域名也能覆盖。国外域名规则（YouTube/Google/Instagram/GitHub 等订阅规则）按域名优先匹配，不会被本插件抢走；未命中的国外流量仍走 Final。导入后排插件列表靠前即可。注意：个别被墙且不在国外名单内的域名，本地 DNS 可能返回大陆 IP 而被误判直连，遇到打不开的国外站，把它加进国外规则名单即可。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-19 18:00:00
+#!tag = 大陆,直连
+#!type = normal
+#!version = 1.0
+
+[Rule]
+# 大陆域名后缀（域名类规则优先匹配，不触发 DNS 解析）
+DOMAIN-SUFFIX,cn,DIRECT
+DOMAIN-SUFFIX,xn--fiqs8s,DIRECT
+# 局域网/本机（纯 IP 规则加 no-resolve，不为域名目标做无谓解析）
+IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+IP-CIDR6,::1/128,DIRECT,no-resolve
+IP-CIDR6,fe80::/10,DIRECT,no-resolve
+IP-CIDR6,fc00::/7,DIRECT,no-resolve
+# 大陆 IP 兜底：不加 no-resolve，域名目标先解析再按 IP 归属判定，
+# 凡解析到大陆 IP 一律直连（名单外的大陆 App/CDN 域名靠这条覆盖）。
+# 国外域名订阅规则是域名类规则，匹配顺序在 IP 类规则之前，不会被抢。
+GEOIP,CN,DIRECT
+# 说明：Loon 插件内不能引用远程规则集（插件只有 [Rule] 内联规则，
+# 无 [Remote Rule] 段），blackmatrix7 ChinaMax 无法嵌进本插件自动更新。
+# 如需再叠加 ChinaMax 域名名单，在 Loon 配置的规则里手动添加远程规则：
+# https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax.list
+# 策略选 DIRECT，顺序排在 YouTube/Google 等国外规则之后、Final 之前。
+# 一般情况 GEOIP 兜底已足够，ChinaMax 属可选增强。
