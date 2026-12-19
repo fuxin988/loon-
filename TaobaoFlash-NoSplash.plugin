@@ -6,12 +6,15 @@
 #!date = 2026-12-19
 #!tag = 淘宝闪购,饿了么,去广告,开屏
 #!type = normal
-#!version = 1.0
+#!version = 1.1
 
 [Rule]
 # QUIC 逼回 HTTPS，否则开屏接口绕过 MitM（只限饿了么域名，不动淘宝主站）
 AND,((DOMAIN-SUFFIX,ele.me),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,elemecdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,alicdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,aliyuncs.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 # 核心网关私有协议逼回 HTTPS（只拦非 HTTPS 的 443 连接，正常 HTTPS 不受影响）
 AND,((DOMAIN,mtop.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,shopping.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
@@ -21,6 +24,8 @@ AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 # 阿里 HTTPDNS 调度：不拦 App 拿到 IP 调度表后直连 IP 绕开 MitM（REJECT-NO-DROP 防干等超时）
 DOMAIN,amdc.m.ele.me,REJECT-NO-DROP
+DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
+DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP
 URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
 URL-REGEX,^http:\/\/amdc\.m\.ele\.me(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
 DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
@@ -38,9 +43,9 @@ DOMAIN,o2oad.elemecdn.com,REJECT-NO-DROP
 ^https?:\/\/fuss10\.elemecdn\.com\/.+?\.mp4(?:\?|$) reject-img
 
 [Script]
-http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.0, requires-body=false, timeout=8, tag=淘宝闪购开屏回空
-http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|taobao\.wireless\.home\.splash) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.0, requires-body=false, timeout=8, tag=淘宝闪购开屏回空2
-http-response ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.0, requires-body=true, timeout=10, tag=淘宝闪购启动配置净化
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.1, requires-body=false, timeout=8, tag=淘宝闪购开屏回空
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|taobao\.wireless\.home\.splash) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.1, requires-body=false, timeout=8, tag=淘宝闪购开屏回空2
+http-response ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.1, requires-body=true, timeout=10, tag=淘宝闪购启动配置净化
 
 [MitM]
 hostname = mtop.ele.me, shopping.ele.me, waimai-guide.ele.me, alsc-config.ele.me, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com
