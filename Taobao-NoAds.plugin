@@ -1,9 +1,30 @@
 #!name = 淘宝去广告
-#!desc = v4.4 兜底版精确回v4.1占位语义保淘字；去开屏广告+首页上方卡片（金刚区、直播/百亿补贴/秒杀三卡、活动楼层）。脚本只挂首屏接口，刷新/回顶的delta响应零接触，保淘字/火箭逻辑与下拉刷新；导购流不碰trade-acs，商详购物车秒开。与1688/淘宝闪购插件互不干扰。删旧版导入，排通用广告过滤器上方，卸载重装淘宝清缓存冷启动。
+#!desc = v5.0 按杏九首页语义自写：去开屏广告+首页上方卡片（金刚区、直播/百亿补贴/秒杀三卡、活动楼层、信息流营销卡），直接删section无留白。全首页接口一致清洗（首屏/stream/refresh/update），bottomBar/浮层/ext一并处理，保淘字/火箭自由切换与下拉刷新。导购流不碰trade-acs，商详购物车秒开；与1688/淘宝闪购插件互不干扰。开关默认全开，关某项恢复显示。删旧版导入，排通用广告过滤器上方，卸载重装淘宝清缓存冷启动。
 #!author = fuxin988
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
 #!date = 2026-12-19
-#!version = 4.4
+#!version = 5.0
+
+[Argument]
+hide_home_icon_bar = switch,true,tag=首页隐藏金刚区图标栏,desc=开启后移除首页金刚区图标栏
+tab_hide_shangou = switch,true,tag=隐藏顶栏「闪购」
+tab_hide_guobu = switch,true,tag=隐藏顶栏「国补」
+tab_hide_double12 = switch,true,tag=隐藏顶栏「双12/大促」
+tab_hide_fliggy = switch,true,tag=隐藏顶栏「飞猪」
+tab_hide_chuanda = switch,true,tag=隐藏顶栏「穿搭」
+tab_hide_jujia = switch,true,tag=隐藏顶栏「居家」
+tab_hide_meishi = switch,true,tag=隐藏顶栏「美食」
+tab_hide_shuma = switch,true,tag=隐藏顶栏「数码」
+tab_hide_xinpin = switch,true,tag=隐藏顶栏「新品」
+tab_hide_yundong = switch,true,tag=隐藏顶栏「运动」
+tab_hide_meizhuang = switch,true,tag=隐藏顶栏「美妆」
+tab_hide_huwai = switch,true,tag=隐藏顶栏「户外」
+tab_hide_muying = switch,true,tag=隐藏顶栏「母婴」
+tab_hide_qiche = switch,true,tag=隐藏顶栏「汽车」
+tab_hide_yuanchandi = switch,true,tag=隐藏顶栏「原产地」
+tab_hide_shepin = switch,true,tag=隐藏顶栏「奢品」
+tab_hide_chaowan = switch,true,tag=隐藏顶栏「潮玩」
+tab_hide_shuangdan = switch,true,tag=隐藏顶栏「双旦礼遇」
 
 [Rule]
 # 共享通道层（三插件逐字相同，幂等重复）：精确主机QUIC/私有协议逼回HTTPS，防预下载绕过MitM
@@ -21,15 +42,19 @@ DOMAIN,hudong.alicdn.com,DIRECT
 [Rewrite]
 # AMDC调度按淘宝appkey门控，不整域名拒
 ^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790 reject
-# 剥压缩头只限首页接口，保证首屏响应明文JSON
-^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\. header-replace Accept-Encoding gzip
-^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\. header-del available-dictionary Available-Dictionary x-zstd X-Zstd
-# 开屏配置独占归属：splash接口回空字典，预下载拿不到投放指令（杏九同款）
+# 剥压缩头覆盖全部挂载接口，保证响应明文JSON；范围限淘宝首页/推荐流，不碰同网关其他App
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.|relationrecommend\.newfacerecommend\.recommend\/) header-replace Accept-Encoding gzip
+^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.|relationrecommend\.newfacerecommend\.recommend\/) header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+# 开屏/弹窗配置独占归属：回空字典，预下载拿不到投放指令（杏九同款，poplayer共享域不碰）
 ^https://(acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/ reject-dict
+^https://(acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.homepage\.miniapp\.secondfloor\.getconfig/ reject-dict
+^https://(acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.auge\.delivery\.private\.popup\.control/ reject-dict
+^https://(acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.social\.pop\.get/ reject-dict
+^https://(acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.wireless\.home\.pop\.fatigue\.record/ reject-dict
 
 [Script]
-# 首页上方卡片：只挂首屏接口，refresh/update/recommend不挂，刷新与回顶零接触
-http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.get)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=4.4, requires-body=true, timeout=30, tag=淘宝首页卡片清洗
+# 首页清洗：全首页接口一致挂载（首屏/stream/refresh/update/recommend），base与delta同删保淘字
+http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=5.0, requires-body=true, timeout=30, argument=[{hide_home_icon_bar},{tab_hide_shangou},{tab_hide_guobu},{tab_hide_double12},{tab_hide_fliggy},{tab_hide_chuanda},{tab_hide_jujia},{tab_hide_meishi},{tab_hide_shuma},{tab_hide_xinpin},{tab_hide_yundong},{tab_hide_meizhuang},{tab_hide_huwai},{tab_hide_muying},{tab_hide_qiche},{tab_hide_yuanchandi},{tab_hide_shepin},{tab_hide_chaowan},{tab_hide_shuangdan}], tag=淘宝首页清洗
 # 开屏视频：响应清洗保留结构（fmz200同款），不整拒
 http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.cloudvideo\.video\.query\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-splash.js?v=4.0, requires-body=true, timeout=10, tag=淘宝开屏视频清洗
 
