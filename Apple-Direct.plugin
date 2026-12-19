@@ -6,7 +6,7 @@
 #!date = 2026-12-19
 #!tag = 苹果,直连
 #!type = normal
-#!version = 1.0
+#!version = 1.1
 
 [Rule]
 # 苹果主域名（官网/支持/退款/账号/App Store/iTunes/推送/支付网关全在子域名下）
