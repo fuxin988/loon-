@@ -1,0 +1,12 @@
+# NAME: Muse-SG
+# AUTHOR: Muse
+# UPDATED: 2026-12-19 19:20:00
+# DOMAIN-SUFFIX: 4
+# TOTAL: 4
+# 说明：远程规则兜底版。在 Loon 配置→规则→添加远程规则，填本文件 raw 链接，
+# 策略选「新加坡自动」url-test 策略组，排在 Final 之前。
+# 一般用 Muse-SG.plugin 即可（导入时选策略组），本文件二选一，不要两个同时开。
+DOMAIN-SUFFIX,muse.ai
+DOMAIN-SUFFIX,metaaivm.com
+DOMAIN-SUFFIX,metaaiusercontent.com
+DOMAIN-SUFFIX,meta.ai
