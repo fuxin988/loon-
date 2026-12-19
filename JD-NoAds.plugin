@@ -1,12 +1,12 @@
 #!name = 京东去广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/aa/22/0b/aa220b2c-8222-cce8-2101-b743dcf9cda2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
-#!desc = 去开屏、我的页去为你推荐/潮流好货。装后卸载重装京东，不要与 Hey京东 同时开。
+#!desc = 去开屏、首页去频道标签/金刚区/活动楼层只留搜索与商品流、我的页去推荐。装后卸载重装京东，不要与 Hey京东 同时开。
 #!author = Muse
 #!system = iOS,iPadOS
-#!date = 2026-12-17
+#!date = 2026-12-19
 #!tag = 京东,去广告,开屏
 #!type = normal
-#!version = 17.1
+#!version = 18.0
 
 [Rule]
 AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
@@ -45,7 +45,7 @@ DOMAIN-SUFFIX,jdpay.com,DIRECT
 ^https?:\/\/(?:sh\.jd\.com\/j\/|ccc-x\.jd\.com\/dsp\/|mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/) reject-dict
 
 [Script]
-http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=17, requires-body=true, tag=京东页面净化
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=18, requires-body=true, tag=京东页面净化
 
 [MITM]
 hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, m.360buyimg.com, sh.jd.com, ccc-x.jd.com, mars.jd.com, uranus.jd.com
