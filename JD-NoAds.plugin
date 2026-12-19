@@ -1,12 +1,12 @@
 #!name = 京东去广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/aa/22/0b/aa220b2c-8222-cce8-2101-b743dcf9cda2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
-#!desc = 去开屏、首页去频道标签/金刚区/活动楼层只留搜索与商品流、我的页去推荐。装后卸载重装京东，不要与 Hey京东 同时开。
+#!desc = 去开屏、首页顶栏只留首页/秒送、去频道标签/金刚区/活动楼层只留搜索与商品流、搜索框热词与搜索发现/热榜清空、我的页去推荐。删旧版再导入，插件排可莉广告过滤器上方，卸载重装京东冷启动，不要与 Hey京东 同时开。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-19
 #!tag = 京东,去广告,开屏
 #!type = normal
-#!version = 18.2
+#!version = 18.3
 
 [Rule]
 AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
@@ -40,13 +40,14 @@ DOMAIN-SUFFIX,3.cn,DIRECT
 DOMAIN-SUFFIX,jdpay.com,DIRECT
 
 [Rewrite]
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
 ^https?:\/\/m\.360buyimg\.com\/mobilecms\/s\d{3,4}x(?:1[5-9]\d{2}|[2-9]\d{3})_jfs reject-img
 ^https?:\/\/(?:sh\.jd\.com\/j\/|ccc-x\.jd\.com\/dsp\/|mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/) reject-dict
 
 [Script]
-http-request ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=searchBoxWord(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=18.2, requires-body=false, tag=京东搜索框热词秒空
-http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*|hotSearchTerms)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=18.2, requires-body=true, tag=京东页面净化
+http-request ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=searchBoxWord(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=18.3, requires-body=false, timeout=8, tag=京东搜索框热词秒空
+http-request ^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=18.3, requires-body=false, timeout=8, tag=京东秒送搜索热榜秒空
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*|hotWords|hotSearchTerms)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-remove-ads.js?v=18.3, requires-body=true, timeout=10, tag=京东页面净化
 
 [MITM]
-hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, m.360buyimg.com, sh.jd.com, ccc-x.jd.com, mars.jd.com, uranus.jd.com
+hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, color.jddj.com, m.360buyimg.com, sh.jd.com, ccc-x.jd.com, mars.jd.com, uranus.jd.com
