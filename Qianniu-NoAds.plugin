@@ -1,15 +1,31 @@
 #!name = 千牛去营销
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ce/53/4c/ce534c8a-81a0-36b8-1ddb-fb967c20631e/AppIcon-0-1x_U007epad-0-1-0-sRGB-85-220-0.png/512x512bb.jpg
-#!desc = 屏蔽千牛首页活动横幅与必做/获流量/提转化营销卡片。不碰消息、订单、登录。需开启 MitM 并信任证书。装后杀千牛冷启动。
+#!desc = v2 通道降级+全mtop内容清洗：堵QUIC/私有协议/HTTPDNS逼回HTTPS，删首页活动横幅与必做/获流量/提转化营销卡片。不碰消息(msgacs长连不动)、订单、登录。需开启MitM并信任证书。装后卸载重装千牛清缓存冷启动（卡片可能本地缓存预下载）。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-19
 #!tag = 千牛,去广告,营销
 #!type = normal
-#!version = 1.0
+#!version = 2.0
+
+[Rule]
+# QUIC 逼回 HTTPS（阿里系，同淘宝闪购实证；只拒 UDP）
+AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,alicdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,aliyuncs.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+# 网关私有协议(TNet)逼回 HTTPS：只拦非HTTPS的443，正常HTTPS不受影响。不动trade-acs(交易流降级慢)、不动msgacs(消息长连)
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,h5api.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+# HTTPDNS 调度拦截，防直连IP绕MitM
+DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
+DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP
+DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
+URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
 
 [Script]
-http-response ^https:\/\/(acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.[^\/]*(qianniu|seller|workbench|home|marketing)[^\/]*\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/qianniu-clean.js?v=1.0, requires-body=true, timeout=8, tag=千牛营销卡片清洗
+# 全 mtop 内容清洗：无营销标记零解析直通，消息/订单/登录接口脚本内排除
+http-response ^https:\/\/(acs|guide-acs|h5api)\.m\.taobao\.com\/(gw\/)?mtop\. script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/qianniu-clean.js?v=2.0, requires-body=true, timeout=8, tag=千牛营销卡片清洗
 
 [MitM]
-hostname = acs.m.taobao.com, guide-acs.m.taobao.com
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, h5api.m.taobao.com
