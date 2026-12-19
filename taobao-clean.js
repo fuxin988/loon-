@@ -185,34 +185,20 @@
     return ids;
   }
 
-  function stripSplash(node) {
-    if (!node || typeof node !== "object") return false;
-    var tvs = node.topViewSplashSection, changed = false;
-    if (tvs && typeof tvs === "object") {
-      if (Array.isArray(tvs.sections) && tvs.sections.length) { tvs.sections = []; changed = true; }
-      if (Array.isArray(tvs.sectionList) && tvs.sectionList.length) { tvs.sectionList = []; changed = true; }
-      if (tvs.subSection && typeof tvs.subSection === "object" && Object.keys(tvs.subSection).length) { tvs.subSection = {}; changed = true; }
-    }
-    return changed;
-  }
-
   var POP_KEYS = ["popDatas", "popData", "floatBar", "bottomBar", "couponFloat", "poplayer", "overlays"];
 
   function purifyHome(root) {
     var changed = false;
     var removedIds = [];
     if (!root || !root.data || typeof root.data !== "object") return false;
-    if (stripSplash(root.data)) changed = true;
     var conts = root.data.containers;
     if (conts && typeof conts === "object") {
       for (var ck in conts) {
         var cobj = conts[ck];
         if (!cobj || typeof cobj !== "object") continue;
-        if (stripSplash(cobj)) changed = true;
         ["base", "delta"].forEach(function (branch) {
           var b = cobj[branch];
           if (!b || typeof b !== "object") return;
-          if (stripSplash(b)) changed = true;
           if (Array.isArray(b.homePagePopDatas) && b.homePagePopDatas.length) { b.homePagePopDatas = []; changed = true; }
           POP_KEYS.forEach(function (pk) { if (b[pk]) { delete b[pk]; changed = true; } });
           if (b.ext && typeof b.ext === "object") {
