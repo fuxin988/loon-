@@ -1,0 +1,12 @@
+#!name = 淘宝诊断B-只删卡无通道
+#!desc = 诊断版B：只删首页上方卡片section，无通道配套（无QUIC拒、无AMDC拒、无剥压缩头、开屏不拦），仅保留脚本必需的MitM主机名。验证淘字/火箭：仍不恢复=删section本身破坏回顶；恢复=通道配套是真因。若卡片也没去掉，说明脚本未命中（走QUIC/私有通道），本版结果不作数，看Loon记录脚本是否命中。测试时关掉淘宝去广告正式版与诊断A，只开本版，杀淘宝冷启动。
+#!author = fuxin988
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
+#!date = 2026-12-19
+#!version = diagB1.0
+
+[Script]
+http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.get)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=4.0, requires-body=true, timeout=30, tag=淘宝诊断B删卡
+
+[Mitm]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, guide-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com
