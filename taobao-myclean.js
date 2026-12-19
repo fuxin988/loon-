@@ -1,4 +1,4 @@
-// 淘宝我的页精简试验版 v1.1（自写，学杏九方法不抄代码）
+// 淘宝我的页精简试验版 v1.2（自写，学杏九方法不抄代码）
 // 目标：去掉我的页 芭芭农场/领淘金币/红包签到/试用领取/游戏中心 图标行、
 //       领券中心、猜你喜欢/社区广场。
 // 接口证据（成熟实现 xingjiu29/Taobao 逐行核对，2026-12-19）：
@@ -13,7 +13,28 @@
 //   无改动 $done({})。不碰登录/支付/订单接口，不碰首页底栏（淘字状态机）。
 (function () {
   var url = ($request && $request.url) ? $request.url.toLowerCase() : "";
-  if (typeof $response === "undefined" || !$response || !$response.body) { $done({}); return; }
+  // 请求阶段：猜你喜欢推荐流 my_taobao 容器直接回空（杏九同法，自写实现）
+  if (typeof $response === "undefined" || !$response) {
+    if (url.indexOf("mtop.relationrecommend.newfacerecommend.recommend") >= 0) {
+      var reqBody = ($request && typeof $request.body === "string") ? $request.body : "";
+      var decoded = reqBody;
+      try { if (decoded.indexOf("%") >= 0) decoded = decodeURIComponent(decoded); } catch (e) {}
+      var m = decoded.match(/recommend_my_taobao[a-z0-9_]*/gi);
+      if (m && m.length > 0) {
+        var containers = {};
+        m.forEach(function (cid) {
+          containers[cid] = { base: { sections: [], pageParams: { isLastPage: "y" } } };
+        });
+        $done({ response: { status: 200,
+          headers: { "Content-Type": "application/json;charset=UTF-8" },
+          body: JSON.stringify({ api: "mtop.relationrecommend.newfacerecommend.recommend",
+            data: { containers: containers }, ret: ["SUCCESS::调用成功"], v: "1.0" }) } });
+        return;
+      }
+    }
+    $done({}); return;
+  }
+  if (!$response.body) { $done({}); return; }
   var rawBody = $response.body;
 
   var ARG_KEYS = ["hide_mine_icons", "hide_mine_coupon", "hide_mine_guess"];
@@ -72,7 +93,7 @@
     var ln = String(name).toLowerCase();
     if (CFG.hide_mine_icons && (ln.indexOf("gameepoch") >= 0 || ln === "gamemodule")) return true;
     if (CFG.hide_mine_coupon && ln.indexOf("couponcard") >= 0) return true;
-    if (CFG.hide_mine_guess && (ln.indexOf("guessyoulike") >= 0 || ln.indexOf("community") >= 0)) return true;
+    if (CFG.hide_mine_guess && (ln.indexOf("recommend") >= 0 || ln.indexOf("guessyoulike") >= 0 || ln.indexOf("community") >= 0)) return true;
     if (ln.indexOf("basementtip") >= 0) return true;
     return false;
   }
@@ -91,7 +112,7 @@
          txt.indexOf("试用领取") >= 0)) return true;
     if (CFG.hide_mine_coupon &&
         (txt.indexOf("领券中心") >= 0 || txt.indexOf("店铺优惠券") >= 0 ||
-         txt.indexOf("百亿补贴红包") >= 0)) return true;
+         txt.indexOf("百亿补贴红包") >= 0 || txt.indexOf("去领取") >= 0 || txt.indexOf("消费券待使用") >= 0)) return true;
     if (CFG.hide_mine_guess &&
         (txt.indexOf("猜你喜欢") >= 0 || txt.indexOf("社区广场") >= 0)) return true;
     return false;
@@ -122,6 +143,27 @@
       return res;
     }
     return node;
+  }
+
+  // 图标行可能藏在 header/benefit 模块 fields 的 guideBars 里，递归清空（杏九同法）
+  function stripGuideBars(node, depth) {
+    if (!node || depth > 6 || typeof node !== "object") return false;
+    var changed = false;
+    if (Array.isArray(node)) {
+      node.forEach(function (el) { if (stripGuideBars(el, depth + 1)) changed = true; });
+      return changed;
+    }
+    Object.keys(node).forEach(function (k) {
+      var lk = k.toLowerCase();
+      if (lk === "guidebars" || lk === "topguide" || lk === "bottomguide" ||
+          lk === "guidebar" || lk === "noticebar") {
+        if (Array.isArray(node[k]) && node[k].length > 0) { node[k] = []; changed = true; }
+        else if (node[k] && !Array.isArray(node[k])) { delete node[k]; changed = true; }
+      } else if (typeof node[k] === "object") {
+        if (stripGuideBars(node[k], depth + 1)) changed = true;
+      }
+    });
+    return changed;
   }
 
   function cleanMine(root) {
@@ -161,9 +203,12 @@
       var hd = d.hierarchyData;
       Object.keys(hd).forEach(function (k) {
         var lk = k.toLowerCase();
-        if (lk.indexOf("header") >= 0 || lk.indexOf("benefitmodule") >= 0 ||
-            lk.indexOf("order") >= 0 || lk.indexOf("user") >= 0) return;
         if (blockedModuleName(k)) { delete hd[k]; removed[k] = true; changed = true; return; }
+        if ((lk === "headermodule" || lk.indexOf("benefitmodule") >= 0) &&
+            hd[k] && hd[k].fields && typeof hd[k].fields === "object") {
+          if (CFG.hide_mine_icons && stripGuideBars(hd[k].fields, 0)) changed = true;
+          return;
+        }
         var txt = collectText(hd[k], 900);
         if (isProtected(txt)) return;
         if (blockedText(txt)) { delete hd[k]; removed[k] = true; changed = true; }
@@ -195,8 +240,18 @@
       });
     }
 
-    if (changed && d.hierarchy && !Array.isArray(d.hierarchy) && d.hierarchy.structure) {
-      d.hierarchy.structure = stripRefs(d.hierarchy.structure, removed);
+    if (changed && Object.keys(removed).length > 0 && d.hierarchy) {
+      if (Array.isArray(d.hierarchy)) {
+        d.hierarchy = d.hierarchy.map(function (group) {
+          if (!Array.isArray(group)) return group;
+          return group.filter(function (m) {
+            var mn = typeof m === "string" ? m : ((m && (m.moduleName || m.name)) || "");
+            return !removed[mn];
+          });
+        }).filter(function (g) { return !Array.isArray(g) || g.length > 0; });
+      } else if (d.hierarchy.structure) {
+        d.hierarchy.structure = stripRefs(d.hierarchy.structure, removed);
+      }
     }
     return changed;
   }
