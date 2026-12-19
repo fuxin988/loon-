@@ -1,4 +1,4 @@
-// 淘宝我的页精简试验版 v1.2（自写，学杏九方法不抄代码）
+// 淘宝我的页精简试验版 v1.3（自写，学杏九方法不抄代码）
 // 目标：去掉我的页 芭芭农场/领淘金币/红包签到/试用领取/游戏中心 图标行、
 //       领券中心、猜你喜欢/社区广场。
 // 接口证据（成熟实现 xingjiu29/Taobao 逐行核对，2026-12-19）：
@@ -145,7 +145,16 @@
     return node;
   }
 
-  // 图标行可能藏在 header/benefit 模块 fields 的 guideBars 里，递归清空（杏九同法）
+  // 图标行/红包提示行藏在 header/benefit 模块 fields 的 guideBars/bottomGuide
+  // 里。v1.2 学杏九把数组清空为 []，真机证实资产卡下方仍留白占位：
+  // 客户端按 guide 键存在/同级高度与显隐字段预留容器高度，空数组不塌。
+  // v1.3 整删 guide/notice 键 + 同级 guide/notice 配置键（高度/显隐/开关），
+  // 并删掉含 guide 的对象里及模块/fields/style 浅层的 height 字段，
+  // 让客户端按剩余内容（资产数字行）自适应高度。
+  function isGuideKey(lk) {
+    return lk === "guidebars" || lk === "topguide" || lk === "bottomguide" ||
+      lk === "guidebar" || lk === "noticebar" || lk === "noticebars";
+  }
   function stripGuideBars(node, depth) {
     if (!node || depth > 6 || typeof node !== "object") return false;
     var changed = false;
@@ -153,16 +162,42 @@
       node.forEach(function (el) { if (stripGuideBars(el, depth + 1)) changed = true; });
       return changed;
     }
+    var hadGuide = false;
     Object.keys(node).forEach(function (k) {
       var lk = k.toLowerCase();
-      if (lk === "guidebars" || lk === "topguide" || lk === "bottomguide" ||
-          lk === "guidebar" || lk === "noticebar") {
-        if (Array.isArray(node[k]) && node[k].length > 0) { node[k] = []; changed = true; }
-        else if (node[k] && !Array.isArray(node[k])) { delete node[k]; changed = true; }
+      if (isGuideKey(lk)) {
+        delete node[k]; changed = true; hadGuide = true;
+      } else if (lk.indexOf("guide") >= 0 || lk.indexOf("notice") >= 0) {
+        // 同级配置：guideBarHeight/showGuideBar/hasBottomGuide/noticeConfig 等
+        delete node[k]; changed = true; hadGuide = true;
       } else if (typeof node[k] === "object") {
         if (stripGuideBars(node[k], depth + 1)) changed = true;
       }
     });
+    if (hadGuide) {
+      Object.keys(node).forEach(function (k) {
+        if (k.toLowerCase().indexOf("height") >= 0) { delete node[k]; changed = true; }
+      });
+    }
+    return changed;
+  }
+  // guide 已删时，模块/fields/style 浅层 height 是含提示行的整卡预留高度，
+  // 一并删掉走自适应；只删浅层，不动资产数字等子项自身尺寸
+  function stripShallowHeight(mod) {
+    var changed = false;
+    [mod, mod && mod.fields, mod && mod.style, mod && mod.fields && mod.fields.style]
+      .forEach(function (o) {
+        if (!o || typeof o !== "object" || Array.isArray(o)) return;
+        Object.keys(o).forEach(function (k) {
+          if (k.toLowerCase().indexOf("height") >= 0) { delete o[k]; changed = true; }
+        });
+      });
+    return changed;
+  }
+  function cleanHeaderBenefit(mod) {
+    if (!mod || typeof mod !== "object") return false;
+    var changed = stripGuideBars(mod, 0);
+    if (changed && stripShallowHeight(mod)) changed = true;
     return changed;
   }
 
@@ -204,9 +239,8 @@
       Object.keys(hd).forEach(function (k) {
         var lk = k.toLowerCase();
         if (blockedModuleName(k)) { delete hd[k]; removed[k] = true; changed = true; return; }
-        if ((lk === "headermodule" || lk.indexOf("benefitmodule") >= 0) &&
-            hd[k] && hd[k].fields && typeof hd[k].fields === "object") {
-          if (CFG.hide_mine_icons && stripGuideBars(hd[k].fields, 0)) changed = true;
+        if ((lk === "headermodule" || lk.indexOf("benefitmodule") >= 0) && hd[k]) {
+          if (CFG.hide_mine_icons && cleanHeaderBenefit(hd[k])) changed = true;
           return;
         }
         var txt = collectText(hd[k], 900);
@@ -231,6 +265,10 @@
     if (d.data && typeof d.data === "object" && !Array.isArray(d.data)) {
       Object.keys(d.data).forEach(function (k) {
         var lk = k.toLowerCase();
+        if (lk.indexOf("benefit") >= 0 || lk === "headermodule") {
+          if (CFG.hide_mine_icons && cleanHeaderBenefit(d.data[k])) changed = true;
+          return;
+        }
         if (lk.indexOf("order") >= 0 || lk.indexOf("header") >= 0 ||
             lk.indexOf("user") >= 0 || lk.indexOf("tool") >= 0) return;
         if (blockedModuleName(k)) { delete d.data[k]; removed[k] = true; changed = true; return; }
