@@ -19,14 +19,14 @@
   // 启动配置下发：只删开屏相关命名空间，解析失败或无命中一律原样放行
   if (typeof $response !== "undefined" && $response && typeof $response.body === "string") {
     var raw = $response.body;
-    if (raw.indexOf("bootup_screen_config") < 0 && raw.indexOf("eleme_splash_config") < 0) return $done({});
+    if (raw.indexOf("bootup") < 0 && raw.indexOf("splash") < 0) return $done({});
     try {
       var obj = JSON.parse(raw);
       if (!obj || !obj.data || !Array.isArray(obj.data.allNamespaces)) return $done({});
       var before = obj.data.allNamespaces.length;
       obj.data.allNamespaces = obj.data.allNamespaces.filter(function (it) {
         var ns = String((it && it.namespace) || "");
-        return ns !== "bootup_screen_config" && ns !== "eleme_splash_config";
+        return !/(bootup|splash)/i.test(ns);
       });
       if (obj.data.allNamespaces.length === before) return $done({});
       var headers = {};
