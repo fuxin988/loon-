@@ -1,11 +1,7 @@
-// 淘宝首页去广告 v3.0（推倒重做，只做首页上方广告卡片）
-// 基于第一版已验证逻辑：只处理 guide-acs 首页接口，删直播/百亿补贴/秒杀三卡、活动会场楼层、
-// 金刚区、红包浮条/弹窗，顶部频道只留关注/推荐，搜索框清滚动热词；商品流保留。交易流不碰。
-// 淘宝首页净化（导购流版，自写实现）
+// 淘宝首页净化 v1.0（导购流版，自写实现）
 // 只处理 guide-acs 首页接口：删直播/百亿补贴/秒杀三卡、活动会场楼层、金刚区、红包浮条/弹窗，
-// 顶部频道只留关注/推荐，搜索框清滚动热词；商品流（guess/已售）保留。交易流不碰。
+// 顶部频道只留关注/推荐，搜索框清滚动热词；商品流（guess/已售）保留。交易流 trade-acs 不碰。
 (function () {
-  if (!/guide-acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.wireless\.home|relationrecommend)/.test(($request&&$request.url)||"")) return;
   try {
     if (typeof $response === "undefined" || !$response || !$response.body) { $done({}); return; }
     var body = $response.body;
@@ -124,4 +120,3 @@
     $done({});
   }
 })();
-

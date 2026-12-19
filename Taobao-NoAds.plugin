@@ -1,27 +1,28 @@
 #!name = 淘宝首页去广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
-#!desc = v3.0 推倒重做，只做首页上方广告卡片：删淘宝直播/百亿补贴/淘宝秒杀三卡、活动会场楼层、金刚区、底部红包浮条与弹窗，顶部频道只留关注/推荐，搜索框清滚动热词，保留商品流。删旧的淘宝集成版插件，只留本插件，并排到可莉广告过滤器上方（Loon首个匹配响应脚本胜出）；卸载重装淘宝清缓存冷启动。需开启MitM并信任证书。购物车/订单/支付/商详不碰。
+#!desc = v1.0 导购流版：只处理 guide-acs 首页，删淘宝直播/百亿补贴/淘宝秒杀三卡、活动会场楼层、金刚区、底部红包浮条与弹窗，顶部频道只留关注/推荐，搜索框清滚动热词，保留商品流。交易流 trade-acs（商详/购物车/订单/支付）不碰，避免冷启动降级延迟。需开启 MitM 并信任证书。装后卸载重装淘宝清缓存冷启动；与淘宝闪购插件可共存（接口不重叠）。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-19
 #!tag = 淘宝,去广告,首页
 #!type = normal
-#!version = 3.0
+#!version = 1.0
 
 [Rule]
-# 导购网关私有协议与QUIC逼回HTTPS，否则首页接口绕过MitM（只限guide-acs）
+# 导购网关私有协议/QUIC 逼回 HTTPS，否则首页接口绕过 MitM（只限 guide-acs，不动 trade-acs 交易流）
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-# HTTPDNS调度拦截（第一版已验证做法：整拒amdc/httpdns，防直连IP绕MitM）
+# 阿里 HTTPDNS 调度拦截，防直连 IP 绕开 MitM
 DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
-DOMAIN,amdc.wapa.taobao.com,REJECT-NO-DROP
+DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP
+URL-REGEX,^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch,REJECT-NO-DROP
 DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
 # 广告联盟/埋点
 DOMAIN-SUFFIX,tanx.com,REJECT-NO-DROP
 DOMAIN,adashx.m.taobao.com,REJECT-NO-DROP
 
 [Rewrite]
-# 剥字典压缩协商头，响应回明文JSON脚本才能清洗
+# 剥字典压缩协商头，响应回明文 JSON 脚本才能清洗（只限 guide-acs 首页网关）
 ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/ header-del available-dictionary
 ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/ header-del x-zstd
 ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/ header-replace Accept-Encoding gzip
@@ -29,8 +30,7 @@ DOMAIN,adashx.m.taobao.com,REJECT-NO-DROP
 ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(?:auge\.delivery\.private\.popup\.control|social\.pop\.get|wireless\.home\.pop\.fatigue\.record|homepage\.miniapp\.secondfloor\.getconfig)\/ reject-dict
 
 [Script]
-# 首页净化（唯一脚本）
-http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=3.0, requires-body=true, timeout=10, tag=淘宝首页净化
+http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=1.0, requires-body=true, timeout=10, tag=淘宝首页净化
 
 [MitM]
 hostname = guide-acs.m.taobao.com
