@@ -2,6 +2,8 @@
 try{
 var url=($request&&$request.url)||'';
 var m=url.match(/[?&]functionId=([^&#]+)/);var fid=m?decodeURIComponent(m[1]):'';
+// 搜索框推广词（对照 Hey JDPure v23）：searchBoxWord 请求阶段本地回空，搜索框本身保留
+if(fid==='searchBoxWord'&&typeof $response==='undefined')return $done({response:{status:200,headers:{'Content-Type':'application/json'},body:'{"code":"0","data":[],"list":[]}'}});
 var body=($response&&$response.body)||'';
 if(!body||body.trimStart().charAt(0)!=='{')return $done({});
 var obj;try{obj=JSON.parse(body);}catch(e){return $done({});}
@@ -48,8 +50,44 @@ if(fid==='basicConfig'){
   // 全删光说明结构对不上，宁可原样放行不让首页空白
   if(kept.length&&kept.length!==obj.floorList.length){obj.floorList=kept;changed=true;}
  }
+ // 搜索框热词字段 searchWords（Hey 在秒送/外卖搜索楼层同名字段删除），只删词不删搜索框
+ (function w3(o){if(!o||typeof o!=='object')return;if('searchWords' in o){delete o.searchWords;changed=true;}Object.keys(o).forEach(function(k){w3(o[k]);});})(obj);
+}else if(fid==='hotSearchTerms'){
+ // 搜索页热榜（对照 Hey）：data 整表清空，搜索发现不动
+ if(Array.isArray(obj.data)&&obj.data.length){obj.data=[];changed=true;}
 }else if(/^uniformRecommend/.test(fid)){
- return $done({body:JSON.stringify({code:'0',data:{list:[]}})});
+ // 推荐接口分发（对照 Hey JDPure v23 recommend）：首页商品流 uniformRecommend9c
+ // 是下拉刷新/分页的本体，绝不能回空，只清广告卡保留 wareInfoList 与 hasNext
+ function isAdIt(it){
+  if(!it||typeof it!=='object')return false;
+  if(it.isAd===1||it.isAd===true||it.isAd==='1'||it.adFlag===1||it.adFlag===true||it.adFlag==='1')return true;
+  if(it.ad_info||it.advertInfo||it.adInfo||it.adSource)return true;
+  if(typeof it.clickUrl==='string'&&/(?:jzt|img-x|c-nfa|cm|bdsp(?:-x)?|dsp-x)\.jd\.com|ad\.3\.cn/i.test(it.clickUrl))return true;
+  return /^(?:recommend_surveyPositive|recommend_surveyProfile|recommend_JDUR_interactive|recommend_ad_\w+)$/i.test(String(it.templateId||it.mId||it.refId||it.floorType||it.moduleId||''));
+ }
+ if(fid==='uniformRecommend'){
+  // 消息页抽屉才回空，商品卡片流原样放行
+  var isMsg=(obj.tabTnInfo&&JSON.stringify(obj.tabTnInfo).indexOf('recommend_message_tab')>=0)||('userFlagInfo' in obj&&'isRetry' in obj&&'title' in obj);
+  if(!isMsg)return $done({});
+  obj.wareInfoList=[];obj.tabs=[];obj.hasNext=false;delete obj.interactiveTab;changed=true;
+ }else if(fid==='uniformRecommend6'){
+  // 购物车底部推荐回空
+  if(Array.isArray(obj.wareInfoList)){obj.wareInfoList=[];obj.hasNext=false;changed=true;}
+ }else if(/^uniformRecommend9[a-z]?$/.test(fid)||fid==='uniformRecommend93'){
+  var home=fid!=='uniformRecommend93';
+  if(!home&&Array.isArray(obj.tabs)&&obj.tabs.length){obj.tabs=[];delete obj.tabTnInfo;changed=true;}
+  var list=obj.wareInfoList;
+  if(Array.isArray(list)&&list.length){
+   var kept2=list.filter(function(it){
+    if(!it||isAdIt(it))return false;
+    if(it.isMonetized===true||it.isMonetized==='true'||it.isMonetized==='True')return false;
+    if(String(it.itemType)==='66')return false;
+    if(home&&String(it.isStoreGoods)==='1')return false;
+    return true;
+   });
+   if(kept2.length&&kept2.length!==list.length){obj.wareInfoList=kept2;changed=true;}
+  }
+ }else return $done({});
 }else return $done({});
 return $done(changed?{body:JSON.stringify(obj)}:{});
 }catch(e){return $done({});}
