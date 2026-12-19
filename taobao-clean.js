@@ -21,23 +21,39 @@
     return out;
   }
 
-  // 底栏零接触：bottomBar/tabBar 等底栏配置（含左下角火箭首页按钮的跳转配置）
-  // 一律不删、不递归、不摘引用。红包浮条 bottomfloat/floatbar 不在此列，仍按广告删。
+  // 底栏全接口零接触：底栏配置（含左下角火箭首页按钮跳转配置）无论挂在
+  // bottomBar/bottomBarConfig/mainFrame/frameTab/ext 等任何键下、bizCode 是
+  // bottom_tab/home_bottom_float 等任何变体，一律不删、不递归、不摘引用、不改写。
+  // 二次拉取（refresh/update/recommend delta）同样适用。红包浮条 section
+  // （bizCode bottomfloat/floatbar）仍按广告删，但不靠删 floatBar 键实现。
   function isProtectedKey(k) {
-    return /^(bottom_?bar|tab_?bar|bottom_?tab|tab_?list|navigation_?bar|nav_?bar|foot_?bar)$/i.test(String(k));
+    var lk = String(k).toLowerCase();
+    if (lk === "ext" || lk === "frame" || lk === "mainframe" || lk === "main_frame") return true;
+    return lk.indexOf("bottom") >= 0 || lk.indexOf("tabbar") >= 0 || lk.indexOf("tab_bar") >= 0 ||
+      lk.indexOf("navigation") >= 0 || lk.indexOf("navbar") >= 0 || lk.indexOf("nav_bar") >= 0 ||
+      lk.indexOf("footbar") >= 0 || lk.indexOf("foot_bar") >= 0 || lk.indexOf("maintab") >= 0 ||
+      lk.indexOf("main_tab") >= 0 || lk.indexOf("frametab") >= 0 || lk.indexOf("frame_tab") >= 0 ||
+      lk.indexOf("launchbar") >= 0 || lk.indexOf("home_tab") >= 0 || lk.indexOf("hometab") >= 0;
+  }
+  // 底栏内容指纹：同时含购物车+我的淘宝的子树就是底栏，任何清洗都不进。
+  function hasBottomMarkers(node) {
+    var s = collectText(node, 1500);
+    return s.indexOf("购物车") >= 0 && s.indexOf("我的淘宝") >= 0;
   }
   function isBottomBarBizCode(bc) {
-    if (bc.indexOf("bottomfloat") >= 0 || bc.indexOf("floatbar") >= 0) return false;
-    return bc.indexOf("bottombar") >= 0 || bc.indexOf("bottom_bar") >= 0 ||
-      bc.indexOf("tabbar") >= 0 || bc.indexOf("tab_bar") >= 0 ||
-      bc.indexOf("navigation") >= 0 || bc.indexOf("navbar") >= 0;
+    if (bc === "bottomfloat" || bc === "floatbar" || bc === "bottom_float" || bc === "float_bar") return false;
+    return /(^|_)(bottom|tab|tabs|navigation|nav|foot|frame|launch)(_|$)/.test(bc) ||
+      bc.indexOf("bottombar") >= 0 || bc.indexOf("tabbar") >= 0 || bc.indexOf("bottomtab") >= 0 ||
+      bc.indexOf("maintab") >= 0 || bc.indexOf("frametab") >= 0 || bc.indexOf("navigation") >= 0 ||
+      bc.indexOf("navbar") >= 0;
   }
 
-  function isJunkSection(sec) {
+  function isJunkSection(sec, explicitOnly) {
     if (!sec || typeof sec !== "object") return false;
     var bc = String(sec.sectionBizCode || "").toLowerCase();
     if (bc === "categorytab" || bc === "dxsearchbar" || bc === "mainandsubseparator") return false;
     if (isBottomBarBizCode(bc)) return false;
+    if (hasBottomMarkers(sec)) return false;
     var tpl = String((sec.template && sec.template.name) || "").toLowerCase();
     if (tpl.indexOf("wind_vane") >= 0 || tpl.indexOf("rank_card") >= 0 ||
         tpl.indexOf("billboard") >= 0 || tpl.indexOf("feedback_collection") >= 0 ||
@@ -51,6 +67,9 @@
         bc.indexOf("recommend_zhengshi") >= 0 || bc.indexOf("coupon") >= 0 ||
         bc.indexOf("bottomfloat") >= 0 || bc.indexOf("poplayer") >= 0 || bc.indexOf("floatbar") >= 0) return true;
 
+    // 二次拉取轻量模式：只认显式 bizCode/模板判定，不跑文本启发式，
+    // 避免 delta 里底栏/框架 section 被文本共现误判删除。
+    if (explicitOnly) return false;
     var isGuess = bc.indexOf("home_") === 0 && bc.indexOf("guess") >= 0;
     var s = collectText(sec, isGuess ? 600 : 1200);
     if (s.indexOf("热销榜") >= 0 && s.indexOf("好评榜") >= 0) return true;
@@ -93,6 +112,7 @@
           if (el && typeof el === "object" && BLOCK_TITLES.indexOf(titleOf(el)) >= 0) {
             o.splice(i, 1); removed++; continue;
           }
+          if (el && typeof el === "object" && hasBottomMarkers(el)) continue;
           walk(el, depth + 1);
         }
         return;
@@ -118,6 +138,7 @@
     return false;
   }
   function cleanCategoryTab(sec) {
+    if (hasBottomMarkers(sec)) return false;
     var tabs = sec && sec.content && sec.content.tabs;
     if (!tabs || typeof tabs !== "object") return false;
     var isArr = Array.isArray(tabs);
@@ -172,19 +193,27 @@
     var set = {};
     removedIds.forEach(function (id) { set[id] = 1; });
     var changed = false;
+    // 只摘 structure/order/layout 类引用数组里的悬空 id，不再全树删键，
+    // 底栏配置里与被删 section 同名的键/引用一律不动。
+    function isRefKey(k) {
+      return /structure|order|layout|sort|section.*(list|ids|order)/i.test(String(k));
+    }
     (function walk(o, depth) {
       if (!o || depth > 12 || typeof o !== "object") return;
       if (Array.isArray(o)) {
-        for (var i = o.length - 1; i >= 0; i--) {
-          if (typeof o[i] === "string" && set[o[i]]) { o.splice(i, 1); changed = true; }
-          else walk(o[i], depth + 1);
-        }
+        for (var i = 0; i < o.length; i++) walk(o[i], depth + 1);
         return;
       }
       for (var k in o) {
         if (isProtectedKey(k)) continue;
-        if (set[k]) { delete o[k]; changed = true; continue; }
-        walk(o[k], depth + 1);
+        var v = o[k];
+        if (isRefKey(k) && Array.isArray(v)) {
+          for (var i = v.length - 1; i >= 0; i--) {
+            if (typeof v[i] === "string" && set[v[i]]) { v.splice(i, 1); changed = true; }
+          }
+          continue;
+        }
+        walk(v, depth + 1);
       }
     })(root, 0);
     return changed;
@@ -199,13 +228,17 @@
     return ids;
   }
 
-  // 注意：bottomBar 是底栏配置（火箭首页按钮等），绝不能放进弹窗删除名单
-  var POP_KEYS = ["popDatas", "popData", "floatBar", "couponFloat", "poplayer", "overlays"];
+  // 注意：底栏配置绝不能放进弹窗删除名单；floatBar 键也已移出
+  // （红包浮条靠 section bizCode 删除，不删键，避免误伤底栏浮层配置）
+  var POP_KEYS = ["popDatas", "popData", "couponFloat", "poplayer", "overlays"];
 
-  function purifyHome(root) {
+  // light=true 为二次拉取（refresh/update/recommend）：只删显式广告 section
+  // 与嵌套子卡，ext/弹窗键/顶栏/热词/悬空引用一律零接触，防 delta 合并污染底栏。
+  function purifyHome(root, light) {
     var changed = false;
     var removedIds = [];
-    if (!root || !root.data || typeof root.data !== "object") return false;
+    if (!root || typeof root !== "object") return false;
+    if (!root.data || typeof root.data !== "object") return trimNested(root) > 0;
     var conts = root.data.containers;
     if (conts && typeof conts === "object") {
       for (var ck in conts) {
@@ -214,23 +247,20 @@
         ["base", "delta"].forEach(function (branch) {
           var b = cobj[branch];
           if (!b || typeof b !== "object") return;
-          if (Array.isArray(b.homePagePopDatas) && b.homePagePopDatas.length) { b.homePagePopDatas = []; changed = true; }
-          POP_KEYS.forEach(function (pk) { if (b[pk]) { delete b[pk]; changed = true; } });
-          if (b.ext && typeof b.ext === "object") {
-            if (b.ext.hasCouponSectionBizCode) { delete b.ext.hasCouponSectionBizCode; changed = true; }
-            for (var ek in b.ext) {
-              if (ek.slice(-14) === "BackHomeExtPop" && b.ext[ek] !== "false") { b.ext[ek] = "false"; changed = true; }
-            }
+          if (!light) {
+            if (Array.isArray(b.homePagePopDatas) && b.homePagePopDatas.length) { b.homePagePopDatas = []; changed = true; }
+            POP_KEYS.forEach(function (pk) { if (b[pk]) { delete b[pk]; changed = true; } });
           }
+          // ext 全接口零接触：底栏/返回首页配置可能挂在 ext 下，不再改写任何 ext 字段
           if (!Array.isArray(b.sections)) return;
           var next = [];
           b.sections.forEach(function (sec) {
             var bc = String((sec && sec.sectionBizCode) || "").toLowerCase();
-            if (bc === "categorytab") { if (cleanCategoryTab(sec)) changed = true; next.push(sec); return; }
+            if (bc === "categorytab") { if (!light && cleanCategoryTab(sec)) changed = true; next.push(sec); return; }
             if (bc === "dxsearchbar" || bc.indexOf("searchbar") >= 0) {
-              if (cleanSearchBar(sec)) changed = true; next.push(sec); return;
+              if (!light && cleanSearchBar(sec)) changed = true; next.push(sec); return;
             }
-            if (isJunkSection(sec)) {
+            if (isJunkSection(sec, light)) {
               changed = true;
               sectionIds(sec).forEach(function (id) { removedIds.push(id); });
               return;
@@ -240,18 +270,15 @@
           if (next.length !== b.sections.length) b.sections = next;
           // pageParams / 分页游标一律不碰
         });
-        if (cobj.ext && typeof cobj.ext === "object") {
-          ["pop", "pops"].concat(POP_KEYS).forEach(function (ek) {
-            if (cobj.ext[ek]) { delete cobj.ext[ek]; changed = true; }
-          });
-        }
       }
     }
-    ["pop", "pops"].concat(POP_KEYS).forEach(function (k) {
-      if (root.data[k]) { delete root.data[k]; changed = true; }
-    });
+    if (!light) {
+      ["pop", "pops"].concat(POP_KEYS).forEach(function (k) {
+        if (root.data[k]) { delete root.data[k]; changed = true; }
+      });
+    }
     if (trimNested(root.data) > 0) changed = true;
-    if (stripDanglingRefs(root.data, removedIds)) changed = true;
+    if (!light && stripDanglingRefs(root.data, removedIds)) changed = true;
     return changed;
   }
 
@@ -331,24 +358,18 @@
     return text.indexOf("id:") === 0 || text.indexOf("\nevent:") >= 0 || text.indexOf("\r\nevent:") >= 0;
   }
   try {
-    if (url.indexOf("mtop.taobao.wireless.home.awesome.recommend") >= 0) {
-      // awesome.recommend 只跑嵌套子卡 trim，不激进清洗分页
-      var trimOnly = function (obj) { return trimNested(obj) > 0; };
-      if (isSSE(rawBody)) {
-        var outR = handleSSE(rawBody, trimOnly);
-        if (outR) { $done({ body: outR }); return; }
-      } else {
-        var rootR = JSON.parse(rawBody);
-        if (trimOnly(rootR)) { $done({ body: JSON.stringify(rootR) }); return; }
-      }
-    } else if (url.indexOf("mtop.taobao.wireless.home.") >= 0 ||
+    // 二次拉取（下拉刷新/返回首页/推荐分页）走轻量模式：底栏零接触，
+    // 只删显式广告 section 与嵌套子卡；首屏 newface/awesome.get 走完整清洗。
+    var isSecondary = /wireless\.home\.(refresh|awesome\.(update|recommend|homepage\.recommend))/.test(url);
+    if (url.indexOf("mtop.taobao.wireless.home.") >= 0 ||
         url.indexOf("newface.awesome") >= 0 || url.indexOf("newface.stream") >= 0) {
+      var handler = function (obj) { return purifyHome(obj, isSecondary); };
       if (isSSE(rawBody)) {
-        var out = handleSSE(rawBody, purifyHome);
+        var out = handleSSE(rawBody, handler);
         if (out) { $done({ body: out }); return; }
       } else {
         var root = JSON.parse(rawBody);
-        if (purifyHome(root)) { $done({ body: JSON.stringify(root) }); return; }
+        if (handler(root)) { $done({ body: JSON.stringify(root) }); return; }
       }
     }
   } catch (e) {}
