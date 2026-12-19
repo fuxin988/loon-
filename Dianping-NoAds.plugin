@@ -1,36 +1,38 @@
-#!name = 大众点评去广告
+#!name = 大众点评去开屏广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/82/52/9e/82529ed2-176c-221f-4db6-fbdb099eda6d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.jpeg/512x512bb.jpg
-#!desc = v5：v4 开屏仍漏，补三处——QUIC只堵点评/美团域名逼回HTTPS防绕过MitM（不整通道REJECT，不杀主网关）、补回纯广告接口indexopsmodules/wdrpreload/intelliindex、开屏素材dpmobile脚本清洗。不碰登录/下单/支付。需开启MitM并信任证书。装后删旧版、卸载重装大众点评清缓存冷启动（本地已缓存的开屏素材不清会继续播）。
+#!desc = v6 从零重写（参考杏九 V11.77.3 当前版实现 2026-12-13 更新 + fmz200 2026-11-11）：开屏配置 loadsplashconfig.bin 请求阶段 reject(404) 整拒（旧版 reject 断开连接，App 可能重试/走缓存）；QUIC 只拒 mapi.dianping.com 并用 REJECT 主动拒绝逼回 HTTPS（旧版 REJECT-NO-DROP 静默丢包，App 等超时可能降级私有通道）；素材 dpmobile 脚本清洗。不碰登录/下单/支付，不整拒 Shark 主网关。需 Loon 3.5.1(978)+、开 MitM 信任证书。装后删旧版、卸载重装大众点评清缓存冷启动（本地预下载开屏素材不清会继续播）。
 #!author = Muse
 #!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
 #!date = 2026-12-19
-#!tag = 大众点评,去广告
+#!tag = 大众点评,去广告,开屏
 #!type = normal
-#!version = 5.0
+#!version = 6.0
 
 [Rule]
-# QUIC 逼回 HTTPS：只拒 UDP/QUIC，TCP 主业务网关不受影响（v2 整通道 REJECT 杀网关的教训不重蹈）
-AND,((DOMAIN-SUFFIX,dianping.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,dpfile.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+# QUIC 逼回 HTTPS：只拒开屏配置所在网关 mapi，主动 REJECT 让 App 快速降级 HTTPS（杏九当前版同款）
+AND,((DOMAIN,mapi.dianping.com),(PROTOCOL,QUIC)),REJECT
 
 [Rewrite]
-^https?:\/\/103\.37\.155\.60\/fetch reject
-^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack reject
-^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/(?:loadsplashconfig|indexopsmodules) reject
-^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex reject-dict
-^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction reject
-^https?:\/\/mapi\.dianping\.com\/adshopping reject
-^https?:\/\/img\.meituan\.net\/goodsawardpic\/\w+\.gif reject-img
-^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion reject
-^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement reject-dict
-^https?:\/\/p\d\.meituan\.net\/nrpresourcevenus\/\w+\.gif reject-img
-^https?:\/\/p\d\.meituan\.net\/travelcube\/(?!c129a661)\w+\.gif reject-img
+# 开屏配置（当前版接口带 .bin 后缀，请求阶段 404 整拒）
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/loadsplashconfig(\.bin)?/i then reject(404)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/indexopsmodules(\.bin)?/i then reject(404)
+request if ${url} ~= /^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack/i then reject(404)
+request if ${url} ~= /^https?:\/\/103\.37\.155\.60\/fetch/i then reject(404)
+# 纯广告接口
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction/i then reject(404)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/adshopping/i then reject(404)
+request if ${url} ~= /^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion/i then reject(404)
+# 广告素材图
+request if ${url} ~= /^https?:\/\/img\.meituan\.net\/goodsawardpic\/\w+\.gif/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/p\d\.meituan\.net\/nrpresourcevenus\/\w+\.gif/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/p\d\.meituan\.net\/travelcube\/(?!c129a661)\w+\.gif/i then reject_img(200)
 
 [Script]
-http-response ^https?:\/\/img\.meituan\.net\/(?:dpmobile|goodsawardpic)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/dianping-clean.js?v=5.0, requires-body=true, timeout=10, tag=大众点评素材清洗
-http-response ^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/picassovc script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/dianping-clean.js?v=5.0, requires-body=true, timeout=10, tag=大众点评推广卡片清洗
+http-response ^https?:\/\/img\.meituan\.net\/(?:dpmobile|goodsawardpic)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/dianping-clean.js?v=6.0, requires-body=true, timeout=10, tag=大众点评素材清洗
+http-response ^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/picassovc script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/dianping-clean.js?v=6.0, requires-body=true, timeout=10, tag=大众点评推广卡片清洗
 
 [MitM]
-hostname = 103.37.155.60, catdot.dianping.com, mapi.dianping.com, img.meituan.net, www.dpfile.com, rms.meituan.com, p*.meituan.net, ddplus.meituan.net
+hostname = mapi.dianping.com, catdot.dianping.com, 103.37.155.60, img.meituan.net, www.dpfile.com, rms.meituan.com, p*.meituan.net, ddplus.meituan.net
