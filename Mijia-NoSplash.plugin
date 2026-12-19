@@ -1,16 +1,19 @@
 #!name=米家去开屏广告
-#!desc=去开屏广告，过24点首开兜底：openingBanner配置双接口回空+广告SDK配置域名拒。装后卸载重装米家清缓存冷启动。
+#!desc=v1.1兜底：openingBanner双接口Rewrite回空（规则匹配前执行，mi.com直连规则抢不了）+home.mi.com只拒UDP/QUIC逼回TCP过MitM防绕过+广告SDK配置域名拒，过24点首开兜底。不碰api.io.mi.com设备控制。装后删旧版重新导入、排靠前，卸载重装米家清已落本地素材冷启动。
 #!author=fuxin988
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fb/86/a6/fb86a64b-a375-b630-b067-6b145e14b0fb/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-0-85-220.png/512x512bb.jpg
-#!version=1.0
-#!date=2026-12-19
+#!version=1.1
+#!date=2026-12-19 17:35:00
 
 [Rule]
+# 广告SDK配置域名整拒（fmz200同款）
 DOMAIN,sdkconfig.ad.xiaomi.com,REJECT-NO-DROP
+# 只拒home.mi.com的UDP/QUIC，逼回TCP HTTPS过MitM，防开屏配置走HTTP/3绕过Rewrite；TCP商城/设备业务不受影响
+AND,((DOMAIN,home.mi.com),(PROTOCOL,UDP)),REJECT-NO-DROP
 
 [Rewrite]
-^https?:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/(banner|carousel\/banners|myTab|openingBanner) reject-dict
-^https?:\/\/home\.mi\.com\/cgi-op\/api\/v1\/resource\/realtime\/openingBanner reject-dict
+request if ${url} ~= /^https?:\/\/home\.mi\.com\/cgi-op\/api\/v\d+\/recommendation\/(banner|carousel\/banners|myTab|openingBanner)/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/home\.mi\.com\/cgi-op\/api\/v\d+\/resource\/realtime\/openingBanner/i then reject_dict(200)
 
-[MitM]
+[MITM]
 hostname = home.mi.com
