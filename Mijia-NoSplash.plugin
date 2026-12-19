@@ -1,0 +1,16 @@
+#!name=米家去开屏广告
+#!desc=去开屏广告，过24点首开兜底：openingBanner配置双接口回空+广告SDK配置域名拒。装后卸载重装米家清缓存冷启动。
+#!author=fuxin988
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fb/86/a6/fb86a64b-a375-b630-b067-6b145e14b0fb/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-0-85-220.png/512x512bb.jpg
+#!version=1.0
+#!date=2026-12-19
+
+[Rule]
+DOMAIN,sdkconfig.ad.xiaomi.com,REJECT-NO-DROP
+
+[Rewrite]
+^https?:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/(banner|carousel\/banners|myTab|openingBanner) reject-dict
+^https?:\/\/home\.mi\.com\/cgi-op\/api\/v1\/resource\/realtime\/openingBanner reject-dict
+
+[MitM]
+hostname = home.mi.com
