@@ -1,12 +1,12 @@
 #!name = 苹果直连
-#!icon = https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/512px-Apple_logo_black.svg.png
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/60/3f/08/603f0813-d8d8-4478-3373-5a63288415e6/AppIcon-0-1x_U007epad-0-0-0-1-0-0-P3-85-220-0.png/512x512bb.jpg
 #!desc = 苹果服务域名全部强制 DIRECT 直连，防苹果流量被规则送进海外节点导致 reportaproblem.apple.com 等页面加载慢/转圈。域名清单对照 blackmatrix7 Apple 规则集服务域名（商标域名不收、共享 CDN 只收苹果专用主机），含官网/App Store/iCloud/推送/地图/支付。导入后排插件列表靠前。注意：Apple Intelligence、Apple News、TV+ 等地区服务若异常，关本插件恢复。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-19
 #!tag = 苹果,直连
 #!type = normal
-#!version = 1.1
+#!version = 1.2
 
 [Rule]
 # 苹果主域名（官网/支持/退款/账号/App Store/iTunes/推送/支付网关全在子域名下）
