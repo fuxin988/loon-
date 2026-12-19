@@ -1,0 +1,15 @@
+#!name = 千牛去营销
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ce/53/4c/ce534c8a-81a0-36b8-1ddb-fb967c20631e/AppIcon-0-1x_U007epad-0-1-0-sRGB-85-220-0.png/512x512bb.jpg
+#!desc = 屏蔽千牛首页活动横幅与必做/获流量/提转化营销卡片。不碰消息、订单、登录。需开启 MitM 并信任证书。装后杀千牛冷启动。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-19
+#!tag = 千牛,去广告,营销
+#!type = normal
+#!version = 1.0
+
+[Script]
+http-response ^https:\/\/(acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.[^\/]*(qianniu|seller|workbench|home|marketing)[^\/]*\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/qianniu-clean.js?v=1.0, requires-body=true, timeout=8, tag=千牛营销卡片清洗
+
+[MitM]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com
