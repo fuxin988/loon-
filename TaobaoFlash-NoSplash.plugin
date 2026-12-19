@@ -1,53 +1,51 @@
 #!name = 淘宝闪购去开屏广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/36/d1/5b/36d15b4d-6d81-dfa6-101f-c1c6154ef936/AppIcon_new-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
-#!desc = v1.2 过0点兜底（acs域bootup回空+素材尺寸/视频域名补全+配置命名空间按bootup/splash关键词删）；只去开屏广告（最小范围，不精简页面、不碰登录/下单/支付/订单）。开屏接口本地回空、启动配置删开屏命名空间、开屏素材图/视频拦截；QUIC与私有协议只堵饿了么核心网关逼回HTTPS，AMDC调度拦截防绕过MitM。需开启MitM并信任证书。装后卸载重装淘宝闪购清缓存冷启动（已预下载的开屏素材在本地，不清会继续播）。
+#!desc = v2.0 只去淘宝闪购开屏，过24点首开兜底三层堵：bootup本地回空+启动配置删开屏/H3/预推命名空间、elemecdn素材拦截、ele通道逼回HTTPS+AMDC按appkey门控。与1688/淘宝插件互不干扰：无taobao/alicdn全后缀规则、无amdc整域名拒、不碰淘宝splash与1688的getadv。需开MitM信任证书。装后删旧版导入，卸载重装淘宝闪购清已落本地素材冷启动；之后预下载链路全堵。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-19
 #!tag = 淘宝闪购,饿了么,去广告,开屏
 #!type = normal
-#!version = 1.2
+#!version = 2.0
 
 [Rule]
-# QUIC 逼回 HTTPS，否则开屏接口绕过 MitM（只限饿了么域名，不动淘宝主站）
+# 共享通道层（三插件逐字相同，幂等重复）：精确主机QUIC/私有协议逼回HTTPS，防预下载绕过MitM
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+# ele专属通道：ele.me/elemecdn.com后缀只有饿了么用，不跨App
 AND,((DOMAIN-SUFFIX,ele.me),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,elemecdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,alicdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,aliyuncs.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-# 核心网关私有协议逼回 HTTPS（只拦非 HTTPS 的 443 连接，正常 HTTPS 不受影响）
+AND,((DOMAIN,waimai-guide.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,mtop.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,shopping.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
-AND,((DOMAIN,waimai-guide.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,alsc-config.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
-AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
-AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
-# 阿里 HTTPDNS 调度：不拦 App 拿到 IP 调度表后直连 IP 绕开 MitM（REJECT-NO-DROP 防干等超时）
-DOMAIN,amdc.m.ele.me,REJECT-NO-DROP
-DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
-DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP
-URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
-URL-REGEX,^http:\/\/amdc\.m\.ele\.me(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
-DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
-# 开屏广告图 CDN
+# 开屏广告图专用域
 DOMAIN,o2oad.elemecdn.com,REJECT-NO-DROP
 
 [Rewrite]
-# 配置下发每次拿完整内容，脚本才能删开屏命名空间
+# AMDC调度按闪购appkey门控（ele专属主机），不整域名拒
+^https?:\/\/amdc\.m\.ele\.me(?::\d+)?\/amdc\/mobileDispatch\?.*appkey=24894833 reject
+# 启动配置每次拿完整内容，脚本才能删开屏命名空间
 ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route header-del if-none-match If-None-Match
-# 开屏素材预下载：全屏规格图与开屏视频
+# 素材层：开屏预下载全屏图/视频（elemecdn专属，不碰alicdn）
 ^https?:\/\/elemecdn\.com\/.+\/sitemap reject
 ^https?:\/\/fuss10\.elemecdn\.com\/.+\/w\/(?:640|750|1080|1125|1170|1179|1206|1242|1284|1290|1320)\/h\/\d{3,4} reject
 ^https?:\/\/(?:nr-op|cube)\.elemecdn\.com\/[\w\/-]+\.(?:jpeg|jpg|png)\?x-oss-process=image\/resize,m_fill,w_(?:1\d{3}|6\d{2}|750),h_(?:1[2-9]\d{2}|2\d{3}|8\d{2})(?:\/|\/format,webp\/|$) reject
 ^https?:\/\/cube\.elemecdn\.com\/\w\/\w{2}\/\w+mp4\.mp4\? reject
 ^https?:\/\/(?:fuss10|nr-op|cube)\.elemecdn\.com\/.+?\.mp4(?:\?|$) reject-img
-# 开屏素材预下载专用域（o2oad 已在 Rule 拒，此处双保险）
 ^https?:\/\/o2oad\.elemecdn\.com\/ reject
 
 [Script]
-http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.2, requires-body=false, timeout=8, tag=淘宝闪购开屏回空
-http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:alsc\.eleme\.bootup\.screen\.data\.get|o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|taobao\.wireless\.home\.splash) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.2, requires-body=false, timeout=8, tag=淘宝闪购开屏回空2
-http-response ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=1.2, requires-body=true, timeout=10, tag=淘宝闪购启动配置净化
+# 配置层：bootup开屏接口本地回空（ele网关独占归属）
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.0, requires-body=false, timeout=8, tag=淘宝闪购开屏回空
+# 配置层：o2o广告网关独占归闪购，脚本内x-appkey门控，非闪购App放行
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.o2o\.ad\.gateway\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.0, requires-body=false, timeout=8, tag=淘宝闪购广告网关回空
+# 配置层：启动配置删开屏/H3/图片预推命名空间（预下载入口）
+http-response ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.0, requires-body=true, timeout=10, tag=淘宝闪购启动配置净化
 
 [MitM]
-hostname = mtop.ele.me, shopping.ele.me, waimai-guide.ele.me, alsc-config.ele.me, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, guide-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com, waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-config.ele.me, amdc.m.ele.me, elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, cube.elemecdn.com
