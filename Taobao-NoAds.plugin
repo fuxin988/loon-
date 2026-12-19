@@ -1,9 +1,9 @@
 #!name = 淘宝去广告
-#!desc = v4.2 占位高度全字段清零不留白保淘字回顶；去开屏广告+首页上方卡片（金刚区、直播/百亿补贴/秒杀三卡、活动楼层）。脚本只挂首屏接口，刷新/回顶的delta响应零接触，保淘字/火箭逻辑与下拉刷新；导购流不碰trade-acs，商详购物车秒开。与1688/淘宝闪购插件互不干扰。删旧版导入，排通用广告过滤器上方，卸载重装淘宝清缓存冷启动。
+#!desc = v4.3 兜底版保淘字回顶占位压高度；去开屏广告+首页上方卡片（金刚区、直播/百亿补贴/秒杀三卡、活动楼层）。脚本只挂首屏接口，刷新/回顶的delta响应零接触，保淘字/火箭逻辑与下拉刷新；导购流不碰trade-acs，商详购物车秒开。与1688/淘宝闪购插件互不干扰。删旧版导入，排通用广告过滤器上方，卸载重装淘宝清缓存冷启动。
 #!author = fuxin988
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
 #!date = 2026-12-19
-#!version = 4.2
+#!version = 4.3
 
 [Rule]
 # 共享通道层（三插件逐字相同，幂等重复）：精确主机QUIC/私有协议逼回HTTPS，防预下载绕过MitM
@@ -29,7 +29,7 @@ DOMAIN,hudong.alicdn.com,DIRECT
 
 [Script]
 # 首页上方卡片：只挂首屏接口，refresh/update/recommend不挂，刷新与回顶零接触
-http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.get)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=4.2, requires-body=true, timeout=30, tag=淘宝首页卡片清洗
+http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.get)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-clean.js?v=4.3, requires-body=true, timeout=30, tag=淘宝首页卡片清洗
 # 开屏视频：响应清洗保留结构（fmz200同款），不整拒
 http-response ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.cloudvideo\.video\.query\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-splash.js?v=4.0, requires-body=true, timeout=10, tag=淘宝开屏视频清洗
 
