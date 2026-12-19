@@ -1,0 +1,40 @@
+#!name = 微信直连
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple113/v4/0f/bc/3c/0fbc3c2a-f664-c4e3-bda2-970146031f0e/source/512x512bb.jpg
+#!desc = 微信相关域名全部强制 DIRECT 直连，防微信流量被规则送进海外节点导致顶部「收取中」一直转圈、消息同步慢。域名清单对照 blackmatrix7 WeChat 规则集，只含腾讯微信域名，不含整个 qq.com。导入后把本插件排在插件列表靠前位置，杀掉微信冷启动验证。只解决流量绕海外这一类成因，后台杀进程/微信自身同步问题不在此列。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-19
+#!tag = 微信,直连
+#!type = normal
+#!version = 1.0
+
+[Rule]
+# 微信主域名与长连接
+DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+DOMAIN-SUFFIX,wx.qq.com,DIRECT
+DOMAIN-SUFFIX,wxs.qq.com,DIRECT
+DOMAIN-SUFFIX,weixin.com,DIRECT
+DOMAIN-SUFFIX,wechat.com,DIRECT
+DOMAIN,weixin110.qq.com,DIRECT
+DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net,DIRECT
+# 小程序/公众号服务
+DOMAIN-SUFFIX,servicewechat.com,DIRECT
+DOMAIN-SUFFIX,wxapp.tc.qq.com,DIRECT
+DOMAIN-SUFFIX,weixinbridge.com,DIRECT
+DOMAIN-SUFFIX,weixinsxy.com,DIRECT
+DOMAIN-SUFFIX,wechatos.net,DIRECT
+DOMAIN-SUFFIX,wechatlegal.net,DIRECT
+# 图片/头像/视频 CDN
+DOMAIN-SUFFIX,qpic.cn,DIRECT
+DOMAIN-SUFFIX,qlogo.cn,DIRECT
+DOMAIN-SUFFIX,wx.gtimg.com,DIRECT
+DOMAIN-SUFFIX,gtimg.cn,DIRECT
+DOMAIN-SUFFIX,vweixinthumb.tc.qq.com,DIRECT
+DOMAIN,vweixinf.tc.qq.com,DIRECT
+# 微信支付/财付通
+DOMAIN-SUFFIX,tenpay.com,DIRECT
+DOMAIN-SUFFIX,wechatpay.com,DIRECT
+# 微信长连接 IP 段（blackmatrix7 WeChat 规则集）
+IP-CIDR,111.30.160.0/20,DIRECT,no-resolve
+IP-CIDR,112.53.11.0/24,DIRECT,no-resolve
+IP-CIDR,112.53.20.0/24,DIRECT,no-resolve
