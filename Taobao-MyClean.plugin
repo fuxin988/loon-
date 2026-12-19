@@ -1,9 +1,9 @@
 #!name = 淘宝我的页精简（试验）
-#!desc = v1.0 试验版，只精简「我的淘宝」页：去掉芭芭农场/领淘金币/红包签到/试用领取/游戏中心图标行、领券中心、猜你喜欢/社区广场。开关按项分组默认全开，关掉即恢复。不碰首页/底栏（淘字火箭不受影响）、不碰登录/支付/订单。不封trade-acs通道保商详购物车秒开，我的页若走交易流私有协议可能不生效，属试验验证项。需开MitM信任证书。装后卸载重装淘宝清缓存冷启动，进我的页验证；与淘宝去开屏插件可同开无冲突。
+#!desc = v1.1 试验版，只精简「我的淘宝」页：去掉芭芭农场/领淘金币/红包签到/试用领取/游戏中心图标行、领券中心、猜你喜欢/社区广场。开关按项分组默认全开，关掉即恢复。不碰首页/底栏（淘字火箭不受影响）、不碰登录/支付/订单。v1.1补封trade-acs私有通道逼我的页回HTTPS（真机证实不封看不见我的页数据），代价商详购物车冷开可能等十几秒。需开MitM信任证书。装后卸载重装淘宝清缓存冷启动，进我的页验证；与淘宝去开屏插件可同开无冲突。
 #!author = fuxin988
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
 #!date = 2026-12-19
-#!version = 1.0
+#!version = 1.1
 
 [Argument]
 hide_mine_icons = switch,true,tag=我的页隐藏图标行,desc=开启后移除芭芭农场/领淘金币/红包签到/试用领取/游戏中心一行
@@ -11,13 +11,17 @@ hide_mine_coupon = switch,true,tag=我的页隐藏领券中心,desc=开启后移
 hide_mine_guess = switch,true,tag=我的页隐藏猜你喜欢,desc=开启后移除猜你喜欢/社区广场及底部推荐流
 
 [Rule]
-# 通道层只逼导购流回HTTPS（与淘宝去开屏逐字相同）；trade-acs不封，保交易流秒开
+# 通道层逼导购+交易流回HTTPS；trade-acs不封则我的页走私有协议脚本看不见（v1.0真机证实）
 AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 DOMAIN,atoken.m.taobao.com,DIRECT
 DOMAIN,ossgw.alicdn.com,DIRECT
 DOMAIN,hudong.alicdn.com,DIRECT
@@ -32,8 +36,8 @@ DOMAIN,hudong.alicdn.com,DIRECT
 ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
 
 [Script]
-http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-myclean.js?v=1.0, requires-body=true, timeout=10, argument=[{hide_mine_icons},{hide_mine_coupon},{hide_mine_guess}], tag=淘宝我的页精简
-http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.awesome\.recommend|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-myclean.js?v=1.0, requires-body=true, timeout=10, argument=[{hide_mine_icons},{hide_mine_coupon},{hide_mine_guess}], tag=淘宝我的页猜你喜欢清理
+http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-myclean.js?v=1.1, requires-body=true, timeout=10, argument=[{hide_mine_icons},{hide_mine_coupon},{hide_mine_guess}], tag=淘宝我的页精简
+http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.awesome\.recommend|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-myclean.js?v=1.1, requires-body=true, timeout=10, argument=[{hide_mine_icons},{hide_mine_coupon},{hide_mine_guess}], tag=淘宝我的页猜你喜欢清理
 
 [Mitm]
-hostname = acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, guide-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, guide-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com, trade-acs.m.taobao.com.gds.alibabadns.com
