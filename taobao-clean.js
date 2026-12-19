@@ -1,5 +1,8 @@
-// 淘宝去广告 v4.3：兜底版——回到 v4.1 已验证淘字正常的占位语义，
-// 只新增一处最小改动压留白：template/layout 内部仅清已有高度/边距字段。
+// 淘宝去广告 v4.4：兜底版——精确回到 v4.1 已验证淘字正常的占位语义。
+// 定位：v4.3 淘字恢复一秒又变火箭，相对 v4.1 唯一增量是 template/layout
+// 内部高度清零；refresh/update 本就不挂脚本，二次响应改状态不成立，
+// 是占位高度清零触发重排、滚动偏移判定翻转回火箭。故撤销该增量，
+// template/layout 整段原样保留。代价：占位留白保留，淘字优先。
 // 定位：v4.2 淘字不恢复，相对 v4.1 的激进增量有四类：template/layout 整段
 // 剥离、全部数值清零、数字/尺寸字符串改 "0"、补不存在的高度字段与 display。
 // 其中全数值清零与数字字符串改写会误伤 ID/版本/状态/计数类字段，最可能
@@ -45,23 +48,6 @@
     position: 1, index: 1, order: 1, sort: 1, sortOrder: 1,
     template: 1, layout: 1
   };
-  // 唯一新增：template/layout 内部仅已有高度/边距字段置 0，其余原样
-  function squashLayoutHeight(obj, depth) {
-    if (!obj || typeof obj !== "object" || depth > 8) return false;
-    var changed = false;
-    for (var k in obj) {
-      if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
-      var lk = String(k).toLowerCase();
-      var v = obj[k];
-      if (/^(height|sectionheight|cardheight|itemheight|cellheight|floorheight|moduleheight|containerheight|contentheight|bannerheight|imageheight|picheight|minheight|maxheight|viewheight|totalheight|margin|margintop|marginbottom|padding|paddingtop|paddingbottom)$/.test(lk)) {
-        var nv = (typeof v === "string") ? "0" : 0;
-        if (v !== nv) { obj[k] = nv; changed = true; }
-      } else if (v && typeof v === "object") {
-        if (squashLayoutHeight(v, depth + 1)) changed = true;
-      }
-    }
-    return changed;
-  }
   function emptyValue(key, val, depth) {
     var lk = String(key).toLowerCase();
     if (Array.isArray(val)) return [];
@@ -91,10 +77,6 @@
     var changed = false;
     for (var k in sec) {
       if (!Object.prototype.hasOwnProperty.call(sec, k)) continue;
-      if (k === "template" || k === "layout") {
-        if (squashLayoutHeight(sec[k], 0)) changed = true;
-        continue;
-      }
       if (KEEP_KEYS[k]) continue;
       var next = emptyValue(k, sec[k], 0);
       if (next !== sec[k]) { sec[k] = next; changed = true; }
