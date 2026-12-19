@@ -1,6 +1,9 @@
-// 淘宝去广告 v4.0：只删首屏上方卡片 section，其余全保留（自写实现）
-// 淘字/火箭修复：脚本只挂首屏接口（newface awesome/stream get/newget、awesome.get），
-// refresh/update/recommend 的 delta/SSE 响应零接触，刷新与回顶状态机不被改写。
+// 淘宝去广告 v4.1：首屏上方卡片 section 保留占位、只清空内容（自写实现）
+// 淘字/火箭确诊：A 只通道正常、B 只删卡不恢复——删 section 本身破坏回顶状态机
+// （section 数量/顺序/引用被改，点火箭回顶后不恢复淘字、再点不刷新）。
+// v4.1 改占位删法：广告 section 原位保留（数量、顺序、id、sectionBizCode、
+// 模板/类型等结构字段全不动），只把内容值清空、高度置 0，状态机看到的
+// 结构与未清洗时一致。脚本仍只挂首屏接口，refresh/update/recommend 零接触。
 // SSE 按杏九同款：单行 data 原位回写，trailer x-bin-length 重算，无改动不回写。
 (function () {
   var url = ($request && $request.url) ? $request.url.toLowerCase() : "";
@@ -24,7 +27,59 @@
     return false;
   }
 
-  // 只处理 containers.*.base/delta.sections 顶层数组。
+  // 占位清空：保留 section 本体与全部键，只清空内容值。
+  // 结构/身份字段原样保留（id、bizCode、模板、类型、顺序等），
+  // 客户端按 section 数量/下标/引用驱动的回顶状态机不受影响；
+  // 其余值按原类型清空（数组→[]、对象→{}、字符串→""），
+  // 高度类数值置 0，可见类布尔置 false，占位不占屏、不渲染卡片。
+  var KEEP_KEYS = {
+    id: 1, sectionId: 1, sectionBizCode: 1, bizCode: 1, key: 1,
+    uniqueId: 1, instanceId: 1, floorId: 1, moduleId: 1,
+    template: 1, templateId: 1, templateName: 1, component: 1,
+    type: 1, sectionType: 1, componentType: 1, layout: 1,
+    position: 1, index: 1, order: 1, sort: 1, sortOrder: 1
+  };
+  function emptyValue(key, val, depth) {
+    var lk = String(key).toLowerCase();
+    if (Array.isArray(val)) return [];
+    if (val && typeof val === "object") {
+      // 对象保留键结构递归清空，渲染器拿到的字段形状不变、只是没内容
+      if (depth > 8) return {};
+      var out = {};
+      for (var k in val) {
+        if (!Object.prototype.hasOwnProperty.call(val, k)) continue;
+        out[k] = KEEP_KEYS[k] ? val[k] : emptyValue(k, val[k], depth + 1);
+      }
+      return out;
+    }
+    if (typeof val === "string") {
+      return /height|margin|padding/.test(lk) ? "0" : "";
+    }
+    if (typeof val === "number") {
+      return /height|margin|padding|count|size|width/.test(lk) ? 0 : val;
+    }
+    if (typeof val === "boolean") {
+      if (/hidden|hide/.test(lk)) return true;
+      if (/visible|show|display|enable/.test(lk)) return false;
+      return val;
+    }
+    return val;
+  }
+  function placeholderSection(sec) {
+    var changed = false;
+    for (var k in sec) {
+      if (!Object.prototype.hasOwnProperty.call(sec, k)) continue;
+      if (KEEP_KEYS[k]) continue;
+      var next = emptyValue(k, sec[k], 0);
+      if (next !== sec[k]) { sec[k] = next; changed = true; }
+    }
+    // 高度显式置 0（已有字段按原类型，无字段补数值 0，未知字段客户端忽略）
+    if (typeof sec.height === "string") { if (sec.height !== "0") { sec.height = "0"; changed = true; } }
+    else if (sec.height !== 0) { sec.height = 0; changed = true; }
+    return changed;
+  }
+
+  // 只处理 containers.*.base/delta.sections 顶层数组，原位占位不删元素。
   // bottomBar、浮层、皮肤、顶栏、搜索框、分页字段一律不碰。
   function purifyHome(root) {
     if (!root || typeof root !== "object") return false;
@@ -38,10 +93,10 @@
       ["base", "delta"].forEach(function (branch) {
         var b = cobj[branch];
         if (!b || typeof b !== "object" || !Array.isArray(b.sections)) return;
-        var next = b.sections.filter(function (sec) { return !isJunkSection(sec); });
-        if (next.length && next.length !== b.sections.length) {
-          b.sections = next;
-          changed = true;
+        for (var i = 0; i < b.sections.length; i++) {
+          if (isJunkSection(b.sections[i]) && placeholderSection(b.sections[i])) {
+            changed = true;
+          }
         }
       });
     }
