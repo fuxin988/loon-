@@ -6,7 +6,7 @@
 #!date = 2026-12-20
 #!tag = 闲鱼,去广告,开屏
 #!type = normal
-#!version = 5.0
+#!version = 5.1
 
 [Rule]
 AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch"),(USER-AGENT,"%E9%97%B2%E9%B1%BC*")),REJECT
@@ -19,7 +19,7 @@ AND,((DOMAIN-SUFFIX,goofish.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 ^https:\/\/(?:(?:g-)?acs\.m\.goofish\.com|acs\.m\.taobao\.com)\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ header-del if-none-match If-None-Match if-modified-since If-Modified-Since
 
 [Script]
-http-response ^https:\/\/(?:(?:g-)?acs\.m\.goofish\.com|acs\.m\.taobao\.com)\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/goofish-clean.js?v=5.0, requires-body=true, timeout=8, tag=闲鱼我的页底部广告净化
+http-response ^https:\/\/(?:(?:g-)?acs\.m\.goofish\.com|acs\.m\.taobao\.com)\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/goofish-clean.js?v=5.1, requires-body=true, timeout=8, tag=闲鱼我的页底部广告净化
 
 [MitM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com
