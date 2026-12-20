@@ -1,12 +1,12 @@
 #!name = 淘宝闪购去开屏广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/36/d1/5b/36d15b4d-6d81-dfa6-101f-c1c6154ef936/AppIcon_new-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
-#!desc = v2.1 只堵预下载（2026-12-20首开只播一次证实时bootup回空有效、预下载绕MitM落本地）：恢复Hey v29/v1.1实证的AMDC整域+裸IP调度拒、taobao/alicdn/aliyuncs QUIC后缀拒、acs本体私有协议拒；实时层不变。只去淘宝闪购开屏，过24点首开兜底三层堵：bootup本地回空+启动配置删开屏/H3/预推命名空间、elemecdn素材拦截、ele通道逼回HTTPS+AMDC按appkey门控。代价：AMDC/QUIC后缀层与1688/淘宝共享（同为去开屏方向、逼回HTTPS），不碰淘宝splash与1688的getadv接口本身；关闪购插件即恢复。排大陆全直连/抖音直连/微信直连上方。需开MitM信任证书。装后删旧版导入，卸载重装淘宝闪购清已落本地素材冷启动；之后预下载链路全堵。
+#!desc = v2.2 修红包卡券页加载不出：删poplayer模板整拒（卡券页H5模板误伤）、加ele.me/elemecdn业务直连兜底（Hey同款防落代理风控）；开屏三层堵不变。v2.1 只堵预下载（2026-12-20首开只播一次证实时bootup回空有效、预下载绕MitM落本地）：恢复Hey v29/v1.1实证的AMDC整域+裸IP调度拒、taobao/alicdn/aliyuncs QUIC后缀拒、acs本体私有协议拒；实时层不变。只去淘宝闪购开屏，过24点首开兜底三层堵：bootup本地回空+启动配置删开屏/H3/预推命名空间、elemecdn素材拦截、ele通道逼回HTTPS+AMDC按appkey门控。代价：AMDC/QUIC后缀层与1688/淘宝共享（同为去开屏方向、逼回HTTPS），不碰淘宝splash与1688的getadv接口本身；关闪购插件即恢复。排大陆全直连/抖音直连/微信直连上方。需开MitM信任证书。装后删旧版导入，卸载重装淘宝闪购清已落本地素材冷启动；之后预下载链路全堵。
 #!author = Muse
 #!system = iOS,iPadOS
 #!date = 2026-12-20
 #!tag = 淘宝闪购,饿了么,去广告,开屏
 #!type = normal
-#!version = 2.1
+#!version = 2.2
 
 [Rule]
 # 共享通道层（三插件逐字相同，幂等重复）：精确主机QUIC/私有协议逼回HTTPS，防预下载绕过MitM
@@ -42,6 +42,9 @@ AND,((DOMAIN,trade.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-D
 AND,((DOMAIN,rsc-api.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 # 开屏广告图专用域
 DOMAIN,o2oad.elemecdn.com,REJECT-NO-DROP
+# 业务直连兜底（Hey同款，排拒绝规则之后）：卡券等业务页不落代理节点防风控系统错误
+DOMAIN-SUFFIX,ele.me,DIRECT
+DOMAIN-SUFFIX,elemecdn.com,DIRECT
 
 [Rewrite]
 # AMDC调度按闪购appkey门控（ele专属主机），不整域名拒
@@ -55,16 +58,15 @@ DOMAIN,o2oad.elemecdn.com,REJECT-NO-DROP
 ^https?:\/\/cube\.elemecdn\.com\/\w\/\w{2}\/\w+mp4\.mp4\? reject
 ^https?:\/\/(?:fuss10|nr-op|cube)\.elemecdn\.com\/.+?\.mp4(?:\?|$) reject-img
 ^https?:\/\/o2oad\.elemecdn\.com\/ reject
-^https?:\/\/poplayer\.template\.alibaba\.com\/.+\.json(?:\?|$) reject-dict
 
 [Script]
 # 配置层：bootup开屏接口本地回空（ele网关独占归属）
-http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.1, requires-body=false, timeout=8, tag=淘宝闪购开屏回空
-http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.1, requires-body=false, timeout=8, tag=淘宝闪购开屏回空acs
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.2, requires-body=false, timeout=8, tag=淘宝闪购开屏回空
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.2, requires-body=false, timeout=8, tag=淘宝闪购开屏回空acs
 # 配置层：o2o广告网关独占归闪购，脚本内x-appkey门控，非闪购App放行
-http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.o2o\.ad\.gateway\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.1, requires-body=false, timeout=8, tag=淘宝闪购广告网关回空
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.o2o\.ad\.gateway\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.2, requires-body=false, timeout=8, tag=淘宝闪购广告网关回空
 # 配置层：启动配置删开屏/H3/图片预推命名空间（预下载入口）
-http-response ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.1, requires-body=true, timeout=10, tag=淘宝闪购启动配置净化
+http-response ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/taobao-flash-splash.js?v=2.2, requires-body=true, timeout=10, tag=淘宝闪购启动配置净化
 
 [MitM]
-hostname = acs.m.taobao.com, guide-acs.m.taobao.com, guide-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com, waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-config.ele.me, amdc.m.ele.me, elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, cube.elemecdn.com, poplayer.template.alibaba.com
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, guide-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com, waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-config.ele.me, amdc.m.ele.me, elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, cube.elemecdn.com
