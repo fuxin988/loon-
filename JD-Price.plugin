@@ -1,0 +1,17 @@
+#!name = 京东比价（自写）
+#!desc = v1.0 京东商品页历史价格通知，数据源慢慢买。首次使用：装慢慢买App登录后进「我的」页捕获CK一次，之后打开京东商品页自动弹历史最低/走势。只挂wareBusiness只读提取SKU、不改响应体、失败静默，与京东去广告v18.3不冲突，排序放京东去广告下方即可。
+#!author = Muse
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/f1/2f/d2f12f9e-49e3-6909-6fda-7daf39620866/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-23
+#!tag = 京东,比价
+#!type = normal
+#!version = 1.0
+
+[Script]
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-price.js?v=1.0, requires-body=true, timeout=5, tag=慢慢买CK捕获
+http-response ^https?:\/\/api\.m\.jd\.com\/(client\.action|api)\?functionId=wareBusiness script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-price.js?v=1.0, requires-body=true, timeout=8, tag=京东比价
+
+[MitM]
+hostname = api.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
