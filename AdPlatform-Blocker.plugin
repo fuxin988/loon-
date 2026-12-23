@@ -1,0 +1,87 @@
+#!name = 广告平台拦截器（自写）
+#!desc = v2.0 自写完整版：拦截主流广告联盟SDK（穿山甲/GroMore、优量汇、快手、百度、阿里妈妈、Sigmob、聚合与海外联盟）。排序：三件置顶第2。注意激励视频奖励可能拿不到。
+#!author = Muse
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/78/44/91/78449193-1f91-f42a-ab5c-dd7e3d16a75a/ProAppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-23
+#!tag = 通用,去广告,依赖
+#!type = normal
+#!version = 2.0
+
+[Rule]
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,win.gdt.qq.com,REJECT
+DOMAIN,c2.gdt.qq.com,REJECT
+DOMAIN,d.gdt.qq.com,REJECT
+DOMAIN,open.e.kuaishou.com,REJECT
+DOMAIN,api.e.kuaishou.com,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT
+DOMAIN,log-api.pangolin-sdk-toutiao.com,REJECT
+DOMAIN,wxsnsad.tc.qq.com,REJECT
+DOMAIN,ad.weixin.qq.com,REJECT
+DOMAIN,ad.xiaomi.com,REJECT
+DOMAIN,sdkconfig.ad.xiaomi.com,REJECT
+DOMAIN,ad.mi.com,REJECT
+DOMAIN,ad.10086.cn,REJECT
+DOMAIN,ad.12306.cn,REJECT
+DOMAIN,union.sogou.com,REJECT
+DOMAIN,ad.hicloud.com,REJECT
+DOMAIN,ads-drcn.platform.hicloud.com,REJECT
+DOMAIN,ad.oppo.com,REJECT
+DOMAIN,ad.vivo.com.cn,REJECT
+DOMAIN,e.360.cn,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pangle.io,REJECT
+DOMAIN-SUFFIX,csjplatform.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,e.qq.com,REJECT
+DOMAIN-SUFFIX,adnet.qq.com,REJECT
+DOMAIN-SUFFIX,e.kuaishou.com,REJECT
+DOMAIN-SUFFIX,ad.kuaishou.com,REJECT
+DOMAIN-SUFFIX,kwad.com,REJECT
+DOMAIN-SUFFIX,mobads.baidu.com,REJECT
+DOMAIN-SUFFIX,cpro.baidu.com,REJECT
+DOMAIN-SUFFIX,pos.baidu.com,REJECT
+DOMAIN-SUFFIX,tanx.com,REJECT
+DOMAIN-SUFFIX,alimama.com,REJECT
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+DOMAIN-SUFFIX,sigmob.com,REJECT
+DOMAIN-SUFFIX,anythinktech.com,REJECT
+DOMAIN-SUFFIX,tradplus.com,REJECT
+DOMAIN-SUFFIX,applovin.com,REJECT
+DOMAIN-SUFFIX,applvn.com,REJECT
+DOMAIN-SUFFIX,unityads.unity3d.com,REJECT
+DOMAIN-SUFFIX,vungle.com,REJECT
+DOMAIN-SUFFIX,liftoff.io,REJECT
+DOMAIN-SUFFIX,inmobi.com,REJECT
+DOMAIN-SUFFIX,mopub.com,REJECT
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,googlesyndication.com,REJECT
+DOMAIN-SUFFIX,googleadservices.com,REJECT
+DOMAIN-SUFFIX,admob.com,REJECT
+DOMAIN-SUFFIX,chartboost.com,REJECT
+DOMAIN-SUFFIX,ironsrc.com,REJECT
+DOMAIN-SUFFIX,mintegral.com,REJECT
+DOMAIN-SUFFIX,bidmachine.io,REJECT
+DOMAIN-SUFFIX,fyber.com,REJECT
+DOMAIN-SUFFIX,adcolony.com,REJECT
+DOMAIN-SUFFIX,tapjoy.com,REJECT
+DOMAIN-SUFFIX,digitalturbine.com,REJECT
+DOMAIN-SUFFIX,smaato.net,REJECT
+DOMAIN-SUFFIX,loopme.com,REJECT
+DOMAIN-SUFFIX,ogury.com,REJECT
+DOMAIN-SUFFIX,teads.tv,REJECT
+DOMAIN-SUFFIX,domob.cn,REJECT
+DOMAIN-SUFFIX,duomeng.cn,REJECT
+DOMAIN-SUFFIX,adsage.com,REJECT
+DOMAIN-SUFFIX,adsmogo.com,REJECT
+DOMAIN-SUFFIX,windmillad.com,REJECT
+DOMAIN-SUFFIX,meishu.com,REJECT
+DOMAIN-SUFFIX,adscope.com,REJECT
+DOMAIN-SUFFIX,smartdigimkt.com,REJECT
+DOMAIN-SUFFIX,klevin.com,REJECT
+DOMAIN-SUFFIX,octopusad.com,REJECT
+DOMAIN-KEYWORD,-ad-sign,REJECT
+DOMAIN-KEYWORD,pangolin-sdk,REJECT
