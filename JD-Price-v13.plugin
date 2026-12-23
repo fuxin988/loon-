@@ -10,9 +10,9 @@
 #!version = 1.3
 
 [Script]
-http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-price-v13.js, requires-body=true, timeout=5, tag=慢慢买CK捕获
-http-response ^https?:\/\/in\.m\.jd\.com\/product\/(?:graphext\/)?\d+\.html script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-price-v13.js, requires-body=false, timeout=20, tag=京东比价商品页
-http-response ^https?:\/\/(?:beta-)?api\.m\.jd\.com\/(?:client\.action|api)\?(?:[^#]*&)?functionId=(?:wareBusiness|lite_wareBusiness|pingou_item)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/jd-price-v13.js, requires-body=true, timeout=20, tag=京东比价接口
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://raw.githubusercontent.com/fuxin988/loon-/6b444c983e901688a98a61a99807db71bad2df46/jd-price-v13.js, requires-body=true, timeout=5, tag=慢慢买CK捕获
+http-response ^https?:\/\/in\.m\.jd\.com\/product\/(?:graphext\/)?\d+\.html script-path=https://raw.githubusercontent.com/fuxin988/loon-/6b444c983e901688a98a61a99807db71bad2df46/jd-price-v13.js, requires-body=false, timeout=20, tag=京东比价商品页
+http-response ^https?:\/\/(?:beta-)?api\.m\.jd\.com\/(?:client\.action|api)\?(?:[^#]*&)?functionId=(?:wareBusiness|lite_wareBusiness|pingou_item)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/6b444c983e901688a98a61a99807db71bad2df46/jd-price-v13.js, requires-body=true, timeout=20, tag=京东比价接口
 
 [MitM]
 hostname = api.m.jd.com, beta-api.m.jd.com, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
