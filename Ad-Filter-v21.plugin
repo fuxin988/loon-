@@ -1,0 +1,77 @@
+#!name = 广告过滤器（自写）
+#!desc = v2.1 换广告拦截盾牌图标（不用高德）；v2.0 自写完整版：通用广告/统计域名过滤（保守清单非全量anti-AD，防误伤拖慢）。排序：三件置顶第3，排去广告/直连上方；YouTube/京东自写版维持既有例外排本插件上方。
+#!author = Muse
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/99/53/41/995341ef-4665-7fb8-7946-5517957f49f2/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-23
+#!tag = 通用,去广告,依赖
+#!type = normal
+#!version = 2.1
+
+[Rule]
+DOMAIN,hm.baidu.com,REJECT
+DOMAIN,s95.cnzz.com,REJECT
+DOMAIN,z1.cnzz.com,REJECT
+DOMAIN,alog.umeng.com,REJECT
+DOMAIN,aplus.umeng.com,REJECT
+DOMAIN,analytics.163.com,REJECT
+DOMAIN,ad.163.com,REJECT
+DOMAIN,admusicpic.music.126.net,REJECT
+DOMAIN,ads.music.126.net,REJECT
+DOMAIN,smartad.10010.com,REJECT
+DOMAIN,enrichgw.10010.com,REJECT
+DOMAIN-SUFFIX,mmstat.com,REJECT
+DOMAIN-SUFFIX,admaster.com.cn,REJECT
+DOMAIN-SUFFIX,miaozhen.com,REJECT
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,googlesyndication.com,REJECT
+DOMAIN-SUFFIX,google-analytics.com,REJECT
+DOMAIN-SUFFIX,googletagmanager.com,REJECT
+DOMAIN-SUFFIX,scorecardresearch.com,REJECT
+DOMAIN-SUFFIX,adnxs.com,REJECT
+DOMAIN-SUFFIX,criteo.com,REJECT
+DOMAIN-SUFFIX,taboola.com,REJECT
+DOMAIN-SUFFIX,outbrain.com,REJECT
+DOMAIN-SUFFIX,adsrvr.org,REJECT
+DOMAIN-SUFFIX,amazon-adsystem.com,REJECT
+DOMAIN-SUFFIX,moatads.com,REJECT
+DOMAIN-SUFFIX,adsafeprotected.com,REJECT
+DOMAIN-SUFFIX,serving-sys.com,REJECT
+DOMAIN-SUFFIX,2mdn.net,REJECT
+DOMAIN-SUFFIX,adform.net,REJECT
+DOMAIN-SUFFIX,smartadserver.com,REJECT
+DOMAIN-SUFFIX,pubmatic.com,REJECT
+DOMAIN-SUFFIX,rubiconproject.com,REJECT
+DOMAIN-SUFFIX,openx.net,REJECT
+DOMAIN-SUFFIX,casalemedia.com,REJECT
+DOMAIN-SUFFIX,bidswitch.net,REJECT
+DOMAIN-SUFFIX,media.net,REJECT
+DOMAIN-SUFFIX,revcontent.com,REJECT
+DOMAIN-SUFFIX,mgid.com,REJECT
+DOMAIN-SUFFIX,growingio.com,REJECT
+DOMAIN-SUFFIX,sensorsdata.cn,REJECT
+DOMAIN-SUFFIX,talkingdata.com,REJECT
+DOMAIN-SUFFIX,cnzz.com,REJECT
+DOMAIN-SUFFIX,hotjar.com,REJECT
+DOMAIN-SUFFIX,fullstory.com,REJECT
+DOMAIN-SUFFIX,mixpanel.com,REJECT
+DOMAIN-SUFFIX,amplitude.com,REJECT
+DOMAIN-SUFFIX,segment.com,REJECT
+DOMAIN-SUFFIX,clarity.ms,REJECT
+DOMAIN-SUFFIX,newrelic.com,REJECT
+DOMAIN-SUFFIX,omtrdc.net,REJECT
+DOMAIN-SUFFIX,demdex.net,REJECT
+DOMAIN-SUFFIX,everesttech.net,REJECT
+DOMAIN-SUFFIX,rlcdn.com,REJECT
+DOMAIN-SUFFIX,bluekai.com,REJECT
+DOMAIN-SUFFIX,krxd.net,REJECT
+DOMAIN-SUFFIX,exelator.com,REJECT
+DOMAIN-SUFFIX,quantserve.com,REJECT
+DOMAIN-SUFFIX,chartbeat.com,REJECT
+DOMAIN-SUFFIX,parsely.com,REJECT
+DOMAIN-SUFFIX,viafoura.com,REJECT
+DOMAIN-SUFFIX,spot.im,REJECT
+DOMAIN-KEYWORD,adservice,REJECT
+DOMAIN-KEYWORD,adsystem,REJECT
+DOMAIN-KEYWORD,adserver,REJECT
