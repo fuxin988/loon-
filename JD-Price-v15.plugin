@@ -1,0 +1,23 @@
+#!name = 京东比价（自写）
+#!desc = v1.5 修超时根源：$httpClient的timeout单位是毫秒，旧版写10等于10毫秒必超时，现改10000毫秒并加node=DIRECT指定直连（插件[Rule]管不住脚本请求）。照成熟开源实现还原，CK整包签名，诊断常开。数据源慢慢买，首次装慢慢买登录进「我的」页捕获CK一次。只读不改响应体，与京东去广告v18.3不冲突，排序放京东去广告下方。删旧版再导入，杀京东冷启动进商品页验证。
+#!author = Muse
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/f1/2f/d2f12f9e-49e3-6909-6fda-7daf39620866/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-23
+#!tag = 京东,比价
+#!type = normal
+#!version = 1.5
+
+[Rule]
+DOMAIN,apapia-history-weblogic.manmanbuy.com,DIRECT
+DOMAIN,apapia-sqk-weblogic.manmanbuy.com,DIRECT
+DOMAIN-SUFFIX,manmanbuy.com,DIRECT
+
+[Script]
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://raw.githubusercontent.com/fuxin988/loon-/ff73379cb07417a0d496c94f6095caa4dd39d7b8/jd-price-v15.js, requires-body=true, timeout=5, tag=慢慢买CK捕获
+http-response ^https?:\/\/in\.m\.jd\.com\/product\/(?:graphext\/)?\d+\.html script-path=https://raw.githubusercontent.com/fuxin988/loon-/ff73379cb07417a0d496c94f6095caa4dd39d7b8/jd-price-v15.js, requires-body=false, timeout=60, tag=京东比价商品页
+http-response ^https?:\/\/(?:beta-)?api\.m\.jd\.com\/(?:client\.action|api)\?(?:[^#]*&)?functionId=(?:wareBusiness|lite_wareBusiness|pingou_item)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/ff73379cb07417a0d496c94f6095caa4dd39d7b8/jd-price-v15.js, requires-body=true, timeout=60, tag=京东比价接口
+
+[MitM]
+hostname = api.m.jd.com, beta-api.m.jd.com, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
