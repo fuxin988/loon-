@@ -1,9 +1,9 @@
-// 京东比价 v1.1（自写）数据源慢慢买。学公开开源方法（githubdulong/Script 接口与签名流程），代码自写。
+// 京东比价 v1.2（自写）数据源慢慢买。学公开开源方法（githubdulong/Script 接口与签名流程），代码自写。
 // 双触发：in.m.jd.com/product/graphext/<sku>.html（现行京东App商品页）+ wareBusiness/lite_wareBusiness/pingou_item（functionId任意位置）。
 // 只读提取SKU、通知历史价、不改响应体。v1.0根因：functionId要求紧跟?后、CK整包参与签名、ListPriceDetail字段名ShowName误写Name、失败静默。
 const CK_KEY = "jd_price_mmb_ck";
-const LAST_KEY = "jd_price_last";
-const DEBUG = (() => { try { const a = typeof $argument !== "undefined" ? $argument : null; if (Array.isArray(a)) return a[0] !== false && String(a[0]) !== "false"; if (a && typeof a === "object" && "debug" in a) return a.debug !== false && String(a.debug) !== "false"; } catch (e) {} return true; })();
+const LAST_KEY = "jd_price_last_v12";
+const DEBUG = (() => { try { const a = typeof $argument !== "undefined" ? $argument : null; const v = Array.isArray(a) ? a[0] : (a && typeof a === "object" ? a.debug : a); if (v === false || String(v).toLowerCase() === "false" || String(v) === "0") return false; } catch (e) {} return true; })();
 function diag(stage, detail) { if (DEBUG) notify("京东比价诊断", stage, detail || ""); }
 const SECRET = "3E41D1331F5DDAFCD0A38FE2D52FF66F";
 
@@ -85,13 +85,15 @@ function extractSku() {
   try { texts.push($request.url || ""); } catch (e) {}
   try { texts.push($request.body || ""); } catch (e) {}
   try { if (typeof $response !== "undefined" && $response.body) texts.push(String($response.body).slice(0, 200000)); } catch (e) {}
+  const decoded=[]; for(const t of texts){ let d=String(t); try{d=decodeURIComponent(d.replace(/\+/g," "));}catch(e){} decoded.push(d); decoded.push(d.replace(/\\"/g,'"')); }
+  const all=texts.concat(decoded);
   const pats = [/\/product\/(?:graphext\/)?(\d+)\.html/, /shareUrl[^0-9]*(\d{5,})/,/"skuId"\s*:\s*"?(\d{5,})"?/, /skuId=(\d{5,})/, /"wareId"\s*:\s*"?(\d{5,})"?/, /wareId=(\d{5,})/,
     /"productId"\s*:\s*"?(\d{5,})"?/, /item\.jd\.com\/(\d+)\.html/, /"sku"\s*:\s*"?(\d{5,})"?/];
-  for (const t of texts) for (const p of pats) { const m = String(t).match(p); if (m) return m[1]; }
+  for (const t of all) for (const p of pats) { const m = String(t).match(p); if (m) return m[1]; }
   // wareBusiness body 里的 body=JSON 参数
-  for (const t of texts) {
+  for (const t of all) {
     const q = parseQS(t);
-    if (q.body) { try { const j = JSON.parse(q.body); const v = j.skuId || j.wareId || j.productId || j.sku; if (v) return String(v); } catch (e) {} }
+    if (q.body) { try { const j = JSON.parse(q.body); const v = j.skuId || j.wareId || j.productId || j.sku || (j.body && (j.body.skuId||j.body.wareId)) || (j.param && (j.param.skuId||j.param.wareId)); if (v) return String(v); } catch (e) {} }
   }
   return null;
 }
@@ -105,7 +107,7 @@ function extractSku() {
       if (devId) {
         const old = $persistentStore.read(CK_KEY);
         $persistentStore.write(devId, CK_KEY);
-        if (old !== devId) notify("京东比价", "慢慢买CK捕获成功", "现在打开京东商品页即可看历史价格");
+        notify("京东比价", "慢慢买CK捕获成功", "现在打开京东商品页即可看历史价格");
       } else diag("CK捕获失败", "请求体无c_mmbDevId");
       return done();
     }
@@ -113,8 +115,7 @@ function extractSku() {
     if (!sku) { diag("未提取到SKU", url.slice(0, 120)); return done(); }
     const now = Date.now();
     const parts = ($persistentStore.read(LAST_KEY) || "").split(":");
-    if (parts[0] === sku && now - Number(parts[1] || 0) < 300000) return done();
-    $persistentStore.write(sku + ":" + now, LAST_KEY);
+    if (parts[0] === sku && now - Number(parts[1] || 0) < 60000) { diag("60秒内已查过", "SKU " + sku); return done(); }
     let devId = $persistentStore.read(CK_KEY) || "";
     if (devId.indexOf("c_mmbDevId") !== -1) devId = parseQS(devId).c_mmbDevId || ""; // 兼容v1.0整包CK
     if (!devId) { diag("还没捕获慢慢买CK", "装慢慢买App登录后进「我的」页一次"); $persistentStore.write("", LAST_KEY); return done(); }
@@ -141,7 +142,7 @@ function extractSku() {
         if (!name || /历史最高|常购/.test(name)) return null;
         return name + " " + (i.Price || "") + (i.Date ? " (" + i.Date + ")" : "") + (i.Difference ? " " + i.Difference : "");
       }).filter(Boolean);
-    if (lines.length) notify("京东比价 · 历史价格", "SKU " + sku, lines.join("\n"));
+    if (lines.length) { $persistentStore.write(sku + ":" + Date.now(), LAST_KEY); notify("京东比价 · 历史价格", "SKU " + sku, lines.join("\n")); }
     else diag("历史价明细为空", "SKU " + sku);
   } catch (e) { diag("脚本异常", String(e && e.message || e)); try { $persistentStore.write("", LAST_KEY); } catch (_) {} }
   done();
