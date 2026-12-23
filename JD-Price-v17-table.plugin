@@ -1,0 +1,23 @@
+#!name = 京东比价A表格版（自写）
+#!desc = v1.7 历史价表格预览版：当前/最低/最高三卡+明细表格，详情页内显示不用通知。删旧京东比价再导入，两版只装一版，杀京东冷启动进商品页。
+#!author = Muse
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/f1/2f/d2f12f9e-49e3-6909-6fda-7daf39620866/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-23
+#!tag = 京东,比价
+#!type = normal
+#!version = 1.7
+
+[Rule]
+DOMAIN,apapia-history-weblogic.manmanbuy.com,DIRECT
+DOMAIN,apapia-sqk-weblogic.manmanbuy.com,DIRECT
+DOMAIN-SUFFIX,manmanbuy.com,DIRECT
+
+[Script]
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu script-path=https://raw.githubusercontent.com/fuxin988/loon-/a606fc6e14bff8fdff2c9802c0c78de6d61967c0/jd-price-table.js, requires-body=true, timeout=5, tag=慢慢买CK捕获
+http-response ^https?:\/\/in\.m\.jd\.com\/product\/(?:graphext\/)?\d+\.html script-path=https://raw.githubusercontent.com/fuxin988/loon-/a606fc6e14bff8fdff2c9802c0c78de6d61967c0/jd-price-table.js, requires-body=true, timeout=60, tag=京东比价商品页
+http-response ^https?:\/\/(?:beta-)?api\.m\.jd\.com\/(?:client\.action|api)\?(?:[^#]*&)?functionId=(?:wareBusiness|lite_wareBusiness|pingou_item)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/a606fc6e14bff8fdff2c9802c0c78de6d61967c0/jd-price-table.js, requires-body=true, timeout=60, tag=京东比价接口
+
+[MitM]
+hostname = api.m.jd.com, beta-api.m.jd.com, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
