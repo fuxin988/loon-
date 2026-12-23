@@ -1,13 +1,13 @@
 #!name = 广告过滤器（自写）
-#!desc = v2.0 自写完整版：通用广告/统计域名过滤（保守清单非全量anti-AD，防误伤拖慢）。排序：三件置顶第3，排去广告/直连上方；YouTube/京东自写版维持既有例外排本插件上方。
+#!desc = v2.1 换广告拦截盾牌图标（不用高德）；v2.0 自写完整版：通用广告/统计域名过滤（保守清单非全量anti-AD，防误伤拖慢）。排序：三件置顶第3，排去广告/直连上方；YouTube/京东自写版维持既有例外排本插件上方。
 #!author = Muse
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/30/39/31/3039318e-fee6-e267-7ebf-3d5e87beb129/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/99/53/41/995341ef-4665-7fb8-7946-5517957f49f2/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
 #!system = iOS,iPadOS
 #!loon_version = 3.5.1(978)
 #!date = 2026-12-23
 #!tag = 通用,去广告,依赖
 #!type = normal
-#!version = 2.0
+#!version = 2.1
 
 [Rule]
 DOMAIN,hm.baidu.com,REJECT
