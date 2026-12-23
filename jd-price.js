@@ -1,7 +1,10 @@
-// 京东比价（自写）数据源慢慢买。学公开开源方法（githubdulong/Script 接口与签名流程），代码自写。
-// 挂 wareBusiness 只读提取 SKU，通知显示历史价，不改响应体；失败静默放行。
+// 京东比价 v1.1（自写）数据源慢慢买。学公开开源方法（githubdulong/Script 接口与签名流程），代码自写。
+// 双触发：in.m.jd.com/product/graphext/<sku>.html（现行京东App商品页）+ wareBusiness/lite_wareBusiness/pingou_item（functionId任意位置）。
+// 只读提取SKU、通知历史价、不改响应体。v1.0根因：functionId要求紧跟?后、CK整包参与签名、ListPriceDetail字段名ShowName误写Name、失败静默。
 const CK_KEY = "jd_price_mmb_ck";
 const LAST_KEY = "jd_price_last";
+const DEBUG = (() => { try { const a = typeof $argument !== "undefined" ? $argument : null; if (Array.isArray(a)) return a[0] !== false && String(a[0]) !== "false"; if (a && typeof a === "object" && "debug" in a) return a.debug !== false && String(a.debug) !== "false"; } catch (e) {} return true; })();
+function diag(stage, detail) { if (DEBUG) notify("京东比价诊断", stage, detail || ""); }
 const SECRET = "3E41D1331F5DDAFCD0A38FE2D52FF66F";
 
 function done() { $done({}); }
@@ -52,25 +55,28 @@ function md5hex(input) {
   return [a0, b0, c0, d0].map(n => [0, 8, 16, 24].map(s => ("0" + ((n >>> s) & 0xff).toString(16)).slice(-2)).join("")).join("");
 }
 
-function mmbPost(url, params, ck) {
+function mmbPost(url, params, devId) {
   return new Promise(resolve => {
-    const bodyObj = Object.assign({}, ck, params, { t: String(Date.now()), c_appver: "4.8.3.1" });
-    delete bodyObj.token;
+    // 上游实现：请求体只有 t/c_appver/c_mmbDevId + 业务参数，整包CK参与签名会被服务端拒
+    const bodyObj = Object.assign({ t: String(Date.now()), c_appver: "4.8.3.1", c_mmbDevId: devId }, params);
     bodyObj.token = md5hex(encodeURIComponent(SECRET + signStr(bodyObj) + SECRET)).toUpperCase();
     let settled = false;
-    const timer = setTimeout(() => { if (!settled) { settled = true; resolve(null); } }, 2500);
+    const timer = setTimeout(() => { if (!settled) { settled = true; resolve({ error: "请求超时" }); } }, 5000);
     try {
       $httpClient.post({
         url: url,
         headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
-          "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 - mmbWebBrowse - ios" },
-        body: toQS(bodyObj), timeout: 3
+          "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 13_1_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 - mmbWebBrowse - ios" },
+        body: toQS(bodyObj), timeout: 5
       }, (err, resp, data) => {
         if (settled) return; settled = true; clearTimeout(timer);
-        if (err || !data) return resolve(null);
-        try { resolve(JSON.parse(data)); } catch (e) { resolve(null); }
+        if (err) return resolve({ error: String(err) });
+        if (!data) return resolve({ error: "空响应" });
+        let j; try { j = JSON.parse(data); } catch (e) { return resolve({ error: "响应非JSON" }); }
+        if (j && j.code && j.code !== 2000 && j.code !== 6001) return resolve({ error: "code=" + j.code + " " + (j.msg || "") });
+        resolve({ data: j });
       });
-    } catch (e) { if (!settled) { settled = true; clearTimeout(timer); resolve(null); } }
+    } catch (e) { if (!settled) { settled = true; clearTimeout(timer); resolve({ error: String(e) }); } }
   });
 }
 
@@ -79,7 +85,7 @@ function extractSku() {
   try { texts.push($request.url || ""); } catch (e) {}
   try { texts.push($request.body || ""); } catch (e) {}
   try { if (typeof $response !== "undefined" && $response.body) texts.push(String($response.body).slice(0, 200000)); } catch (e) {}
-  const pats = [/"skuId"\s*:\s*"?(\d{5,})"?/, /skuId=(\d{5,})/, /"wareId"\s*:\s*"?(\d{5,})"?/, /wareId=(\d{5,})/,
+  const pats = [/\/product\/(?:graphext\/)?(\d+)\.html/, /shareUrl[^0-9]*(\d{5,})/,/"skuId"\s*:\s*"?(\d{5,})"?/, /skuId=(\d{5,})/, /"wareId"\s*:\s*"?(\d{5,})"?/, /wareId=(\d{5,})/,
     /"productId"\s*:\s*"?(\d{5,})"?/, /item\.jd\.com\/(\d+)\.html/, /"sku"\s*:\s*"?(\d{5,})"?/];
   for (const t of texts) for (const p of pats) { const m = String(t).match(p); if (m) return m[1]; }
   // wareBusiness body 里的 body=JSON 参数
@@ -93,47 +99,50 @@ function extractSku() {
 (async () => {
   try {
     const url = ($request && $request.url) || "";
-    // 慢慢买 CK 捕获
     if (url.indexOf("apapia-sqk-weblogic.manmanbuy.com/baoliao/center/menu") !== -1) {
       const body = ($request && $request.body) || "";
-      if (body.indexOf("c_mmbDevId") !== -1) {
+      const devId = parseQS(body).c_mmbDevId;
+      if (devId) {
         const old = $persistentStore.read(CK_KEY);
-        $persistentStore.write(body, CK_KEY);
-        if (old !== body) notify("京东比价", "慢慢买CK捕获成功", "现在打开京东商品页即可看历史价格");
-      }
+        $persistentStore.write(devId, CK_KEY);
+        if (old !== devId) notify("京东比价", "慢慢买CK捕获成功", "现在打开京东商品页即可看历史价格");
+      } else diag("CK捕获失败", "请求体无c_mmbDevId");
       return done();
     }
-    // 京东商品页比价
     const sku = extractSku();
-    if (!sku) return done();
-    const last = $persistentStore.read(LAST_KEY) || "";
+    if (!sku) { diag("未提取到SKU", url.slice(0, 120)); return done(); }
     const now = Date.now();
-    const parts = last.split(":");
-    if (parts[0] === sku && now - Number(parts[1] || 0) < 60000) return done();
+    const parts = ($persistentStore.read(LAST_KEY) || "").split(":");
+    if (parts[0] === sku && now - Number(parts[1] || 0) < 300000) return done();
     $persistentStore.write(sku + ":" + now, LAST_KEY);
-
-    const ckRaw = $persistentStore.read(CK_KEY);
-    if (!ckRaw) { notify("京东比价", "还没捕获慢慢买CK", "装慢慢买App登录后进「我的」页一次即可"); return done(); }
-    const ck = parseQS(ckRaw);
-    if (!ck.c_mmbDevId) return done();
-
+    let devId = $persistentStore.read(CK_KEY) || "";
+    if (devId.indexOf("c_mmbDevId") !== -1) devId = parseQS(devId).c_mmbDevId || ""; // 兼容v1.0整包CK
+    if (!devId) { diag("还没捕获慢慢买CK", "装慢慢买App登录后进「我的」页一次"); $persistentStore.write("", LAST_KEY); return done(); }
     const link = "https://item.jd.com/" + sku + ".html";
-    const basic = await mmbPost("https://apapia-history-weblogic.manmanbuy.com/basic/getItemBasicInfo",
-      { methodName: "getHistoryInfoJava", searchKey: link }, ck);
+    const basicR = await mmbPost("https://apapia-history-weblogic.manmanbuy.com/basic/getItemBasicInfo",
+      { methodName: "getHistoryInfoJava", searchKey: link }, devId);
+    if (basicR.error) { diag("慢慢买查商品失败", basicR.error); $persistentStore.write("", LAST_KEY); return done(); }
+    const basic = basicR.data;
     const spbh = basic && basic.result && basic.result.spbh;
     const itemUrl = (basic && basic.result && basic.result.url) || link;
-    if (!spbh) return done();
-    const trend = await mmbPost("https://apapia-history-weblogic.manmanbuy.com/history/v2/getHistoryTrend",
-      { methodName: "getHistoryTrend2021", url: itemUrl, spbh: spbh }, ck);
-    const yh = trend && trend.result && trend.result.trend;
-    if (!yh) return done();
-    const remark = await mmbPost("https://apapia-history-weblogic.manmanbuy.com/history/priceRemark",
-      { methodName: "priceRemarkJava", jiagequshiyh: yh }, ck);
-    const list = remark && remark.remark && remark.remark.ListPriceDetail;
-    if (!list || !list.length) return done();
-    const lines = list.filter(i => i && i.Name && i.Name !== "常购价格")
-      .map(i => i.Name + " " + (i.Price || "") + (i.Date ? " (" + i.Date + ")" : "") + (i.Difference ? " " + i.Difference : ""));
+    if (!spbh) { diag("慢慢买无此商品", (basic && basic.msg) || ("SKU " + sku)); $persistentStore.write("", LAST_KEY); return done(); }
+    const trendR = await mmbPost("https://apapia-history-weblogic.manmanbuy.com/history/v2/getHistoryTrend",
+      { methodName: "getHistoryTrend2021", url: itemUrl, spbh: String(spbh) }, devId);
+    if (trendR.error) { diag("慢慢买查走势失败", trendR.error); $persistentStore.write("", LAST_KEY); return done(); }
+    const yh = trendR.data && trendR.data.result && trendR.data.result.trend;
+    if (!yh) { diag("慢慢买无走势数据", (trendR.data && trendR.data.msg) || ("SKU " + sku)); $persistentStore.write("", LAST_KEY); return done(); }
+    const remarkR = await mmbPost("https://apapia-history-weblogic.manmanbuy.com/history/priceRemark",
+      { methodName: "priceRemarkJava", jiagequshiyh: yh }, devId);
+    if (remarkR.error) { diag("慢慢买查历史价失败", remarkR.error); $persistentStore.write("", LAST_KEY); return done(); }
+    const list = remarkR.data && remarkR.data.remark && remarkR.data.remark.ListPriceDetail;
+    if (!list || !list.length) { diag("慢慢买无历史价明细", "SKU " + sku); $persistentStore.write("", LAST_KEY); return done(); }
+    const lines = list.map(i => {
+        const name = i && (i.ShowName || i.Name);
+        if (!name || /历史最高|常购/.test(name)) return null;
+        return name + " " + (i.Price || "") + (i.Date ? " (" + i.Date + ")" : "") + (i.Difference ? " " + i.Difference : "");
+      }).filter(Boolean);
     if (lines.length) notify("京东比价 · 历史价格", "SKU " + sku, lines.join("\n"));
-  } catch (e) { /* 静默 */ }
+    else diag("历史价明细为空", "SKU " + sku);
+  } catch (e) { diag("脚本异常", String(e && e.message || e)); try { $persistentStore.write("", LAST_KEY); } catch (_) {} }
   done();
 })();
