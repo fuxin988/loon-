@@ -16,7 +16,7 @@ DOMAIN, iuni.telecome.cn, REJECT
 ^https:\/\/api\.coolapk\.com\/v6\/search\?.*type=hotSearch reject-dict
 
 [Script]
-http-response ^https:\/\/api\.coolapk\.com\/v6\/(?:main\/(?:init|indexV8|dataList)|page\/dataList|feed\/(?:detail|replyList))(?:\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/coolapk-clean-v20.js, requires-body=true, timeout=10, tag=酷安广告清洗
+http-response ^https:\/\/api\.coolapk\.com\/v6\/(?:main\/(?:init|indexV8|dataList)|page\/dataList|feed\/(?:detail|replyList))(?:\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/2f33ae53d561011382f1a43477461fe1148c5cb3/coolapk-clean-v20.js, requires-body=true, timeout=10, tag=酷安广告清洗
 
 [MitM]
 hostname = api.coolapk.com
