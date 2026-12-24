@@ -19,7 +19,7 @@ DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
 URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
 
 [Script]
-http-response ^https:\/\/(acs|guide-acs|h5api)\.m\.taobao\.com\/(gw\/)?mtop\. script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/qianniu-clean-v30.js?v=3.0, requires-body=true, timeout=8, tag=千牛营销卡片清洗
+http-response ^https:\/\/(acs|guide-acs|h5api)\.m\.taobao\.com\/(gw\/)?mtop\. script-path=https://raw.githubusercontent.com/fuxin988/loon-/e894bc4fd75d9ce36e8b807f1a00fa566c5b1375/qianniu-clean-v30.js, requires-body=true, timeout=8, tag=千牛营销卡片清洗
 
 [MitM]
 hostname = acs.m.taobao.com, guide-acs.m.taobao.com, h5api.m.taobao.com
