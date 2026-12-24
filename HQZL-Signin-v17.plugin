@@ -1,0 +1,19 @@
+#!name = 红旗智联每日签到
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b1/0e/1d/b10e1d00-52a0-ac86-48f1-a221f58460d4/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg
+#!desc = 打开红旗智联 App 自动抓 Token，每天09:30自动签到、16:30补跑，不需要账号密码。需要开启Loon的MitM与脚本，并信任Loon证书。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-24
+#!tag = 签到,红旗智联
+#!type = normal
+#!version = 1.7
+
+[Script]
+# 打开红旗智联 App 时抓 Authorization + aid（只存手机本地）
+http-request ^https://[a-z0-9.-]*\.faw\.cn/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/hqzl-loon-v17.js, requires-body=false, tag=红旗智联抓Token
+# 每天 09:30 签到，16:30 补跑（已签会自动识别）
+cron "30 9 * * *" script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/hqzl-loon-v17.js, tag=红旗智联签到
+cron "30 16 * * *" script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/hqzl-loon-v17.js, tag=红旗智联签到补跑
+
+[MITM]
+hostname = *.faw.cn
