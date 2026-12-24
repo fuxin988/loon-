@@ -1,0 +1,20 @@
+#!name = 红旗智联每日签到
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b1/0e/1d/b10e1d00-52a0-ac86-48f1-a221f58460d4/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg
+#!desc = 只处理 hqapp.faw.cn 签到接口，不解密车辆网关。打开红旗智联进签到页自动抓 Token，每天09:30签到、16:30补跑。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-24
+#!tag = 签到,红旗智联
+#!type = normal
+#!version = 2.0
+
+[Rule]
+DOMAIN,hqapp.faw.cn,DIRECT
+
+[Script]
+http-request ^https://hqapp\.faw\.cn/fawcshop/(collect-user/signUp|mall/v1/apiCus/getUserInfo|collect-public/v1/score/addScore) script-path=https://raw.githubusercontent.com/fuxin988/loon-/66efec7bc644ec9b91225c1f0f8eb54e37d7c4d7/hqzl-signin-v20.js, requires-body=false, tag=红旗智联抓Token
+cron "30 9 * * *" script-path=https://raw.githubusercontent.com/fuxin988/loon-/66efec7bc644ec9b91225c1f0f8eb54e37d7c4d7/hqzl-signin-v20.js, tag=红旗智联签到
+cron "30 16 * * *" script-path=https://raw.githubusercontent.com/fuxin988/loon-/66efec7bc644ec9b91225c1f0f8eb54e37d7c4d7/hqzl-signin-v20.js, tag=红旗智联签到补跑
+
+[MITM]
+hostname = hqapp.faw.cn
