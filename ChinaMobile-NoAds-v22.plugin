@@ -1,0 +1,31 @@
+#!name = 中国移动去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6c/b1/2b/6cb12b04-241d-1b2b-83b9-a73d04ff5200/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+#!desc = 移除开屏、首页弹窗、营销Toast、悬浮与挽留弹窗、探索页推广、AI灵犀入口与右下角广告弹窗。不碰登录/缴费/话费/账单/支付；支付异常时关 Loon 再付。需 MitM 证书。装后卸载重装中国移动清本地素材冷启动。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-24
+#!tag = 中国移动,去广告
+#!type = normal
+#!version = 2.2
+
+[Rule]
+DOMAIN, ad.mcloud.139.com, REJECT
+
+[Rewrite]
+^https?:\/\/(client\.app\.coc|app|clientaccess)\.10086\.cn\/biz-orange\/DN\/init\/startInit reject-200
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/(explorePage\/|dropsAdver|homepagePopup\/|homePage\/getPopupInfo|detainment\/|toast\/) reject-dict
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DH\/(toast\/|detainment\/|facePopup\/|livePopup\/) reject-dict
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DA\/(liveSuspension\/getPageCode|emotionMarket) reject-dict
+^https?:\/\/(client\.app\.coc|app)\.10086\.cn\/biz-orange\/(DN|DA)\/emotionMarket reject-200
+^https?:\/\/app\.jf\.10086\.cn\/cmcc-h5-shop\/cms\/(advertisePosition|advertisePage|globalIcon) reject-dict
+
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/generalcontact\/csoff\/ reject-dict
+^https?:\/\/h\.app\.coc\.10086\.cn\/ngpsie\/psieappai reject-200
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DA\/(liveSuspension\/|baseServiceFunction\/getAdverList) reject-dict
+^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DA\/baseServiceFunction\/getAdverList reject-dict
+
+[Script]
+http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/(?:multipleInterfaces\/aggregationData|init\/getNavigation|bottomNavigationService\/getNavigationInfo)(?:\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/cmcc-clean-v22.js, requires-body=true, timeout=10, tag=中国移动灵犀悬浮清洗
+
+[MitM]
+hostname = client.app.coc.10086.cn, app.10086.cn, clientaccess.10086.cn, app.jf.10086.cn, h.app.coc.10086.cn
