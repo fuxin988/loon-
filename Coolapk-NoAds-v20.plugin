@@ -1,0 +1,22 @@
+#!name = 酷安去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/CoolApk.png
+#!desc = 过滤酷安信息流赞助卡、首页轮播推广、热搜与详情页赞助，拦截抓包实证的广告追踪域名。不碰登录/发帖/消息。需 MitM 证书。装后杀掉酷安冷启动验证，仍有本地缓存广告时卸载重装清一次。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-24
+#!tag = 酷安,去广告
+#!type = normal
+#!version = 2.0
+
+[Rule]
+DOMAIN-SUFFIX, shuzilm.cn, REJECT
+DOMAIN, iuni.telecome.cn, REJECT
+
+[Rewrite]
+^https:\/\/api\.coolapk\.com\/v6\/search\?.*type=hotSearch reject-dict
+
+[Script]
+http-response ^https:\/\/api\.coolapk\.com\/v6\/(?:main\/(?:init|indexV8|dataList)|page\/dataList|feed\/(?:detail|replyList))(?:\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/coolapk-clean-v20.js, requires-body=true, timeout=10, tag=酷安广告清洗
+
+[MitM]
+hostname = api.coolapk.com
