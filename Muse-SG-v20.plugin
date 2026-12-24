@@ -1,0 +1,20 @@
+#!name = Muse 走新加坡自动
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6c/3e/5e/6c3e5e1d-0423-28a3-8e79-00592ceb3a00/HatchAppIconPublic-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg
+#!desc = Muse 核心域名全部走 PROXY 占位策略，并从 MitM 解密中排除，开抓包时 Muse 不被解密断网。Loon 官方限制：插件规则只能用 DIRECT、REJECT 系列和 PROXY，不能写死策略组名；PROXY 表示导入/配置插件时由用户选择策略组。导入本插件时，在策略选择处选「新加坡自动」url-test 策略组（节点筛选 新加坡|SG|Singapore，自动选延迟最低），之后 Muse 流量只走新加坡节点并自动优选。务必选，不要留空：未配置 PROXY 时 Loon 按缺失策略处理，可能走全局第一个节点。本插件排在直连类插件上方；域名规则优先于 IP 规则，即使 Muse 域名解析到大陆 IP，也不会被大陆全直连插件的 GEOIP,CN 抢走。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-24 19:13:00
+#!tag = Muse,新加坡,分流,MitM排除
+#!type = normal
+#!version = 2.0
+
+[Rule]
+# Muse 核心域名（PROXY = 导入时选「新加坡自动」策略组）
+DOMAIN-SUFFIX,muse.ai,PROXY
+DOMAIN-SUFFIX,metaaivm.com,PROXY
+DOMAIN-SUFFIX,metaaiusercontent.com,PROXY
+DOMAIN-SUFFIX,meta.ai,PROXY
+
+[MitM]
+# 排除 Muse 域名解密：裸域名与子域名都不进 MitM，抓包开着 Muse 也能联网
+hostname = -muse.ai, -*.muse.ai, -meta.ai, -*.meta.ai, -metaaivm.com, -*.metaaivm.com, -metaaiusercontent.com, -*.metaaiusercontent.com
