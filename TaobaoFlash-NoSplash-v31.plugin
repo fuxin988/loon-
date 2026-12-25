@@ -1,0 +1,43 @@
+#!name = 淘宝闪购去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/36/d1/5b/36d15b4d-6d81-dfa6-101f-c1c6154ef936/AppIcon_new-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!desc = v3.1 修复AMDC门控失效（抓包174：appkey在POST body不在URL，v3.0正则永不命中，HTTPDNS直连放行）+最小范围（抓包173）：只去开屏+过0点预下载兜底。bootup开屏接口本地回空、o2o广告网关按闪购appkey门控回空、alsc-config删开屏/图片预推命名空间（lmagex_prepush全变体）、elemecdn开屏素材拦截、ele.me/elemecdn QUIC逼回TCP过MitM。删旧版误伤规则：taobao/alicdn/aliyuncs全后缀QUIC拒、AMDC整域名拒、acs/openacs私有协议拒、eleme_iOS_H3命名空间删除、rsc-api/trade/poplayer一律不碰。不碰红包/卡券/订单/购物车/支付，ele.me/elemecdn业务直连。装后卸载重装淘宝闪购清已落本地素材冷启动；之后预下载链路堵住。需开MitM信任证书。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-25
+#!tag = 淘宝闪购,饿了么,去广告,开屏
+#!type = normal
+#!version = 3.1
+
+[Rule]
+# ele专属通道：QUIC逼回TCP，配置/素材走HTTPS过MitM；业务自动回退HTTPS不受影响
+AND,((DOMAIN-SUFFIX,ele.me),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,elemecdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+# 开屏配置网关私有协议逼回HTTPS（只限开屏相关精确主机，不碰shopping/rsc-api/trade业务网关）
+AND,((DOMAIN,waimai-guide.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,mtop.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,alsc-config.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+# 开屏广告图专用域
+DOMAIN,o2oad.elemecdn.com,REJECT-NO-DROP
+# 业务直连兜底：红包/卡券/订单等业务页不落代理节点
+DOMAIN-SUFFIX,ele.me,DIRECT
+DOMAIN-SUFFIX,elemecdn.com,DIRECT
+
+[Rewrite]
+# AMDC调度拒（ele专属HTTPDNS，逼回系统DNS走域名规则；抓包174实证appkey在body，URL门控失效）
+^https?:\/\/amdc\.m\.ele\.me(?::\d+)?\/amdc\/mobileDispatch reject
+# 启动配置每次拿完整内容，脚本才能删预推命名空间
+^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route header-del if-none-match If-None-Match
+# 素材层：开屏全屏图/视频（elemecdn专属尺寸特征，不碰a-rsc配置CDN与普通商品图）
+^https?:\/\/fuss10\.elemecdn\.com\/.+\/w\/(?:640|750|1080|1125|1170|1179|1206|1242|1284|1290|1320)\/h\/(?:1[2-9]\d{2}|2\d{3}) reject
+^https?:\/\/(?:nr-op|cube)\.elemecdn\.com\/[\w\/-]+\.(?:jpeg|jpg|png)\?x-oss-process=image\/resize,m_fill,w_(?:1\d{3}|6\d{2}|750),h_(?:1[2-9]\d{2}|2\d{3})(?:\/|\/format,webp\/|$) reject
+^https?:\/\/(?:fuss10|nr-op|cube)\.elemecdn\.com\/.+?\.mp4(?:\?|$) reject-img
+^https?:\/\/o2oad\.elemecdn\.com\/ reject
+
+[Script]
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/48df632602ab71539d526c949ae2d40c835d1704/taobao-flash-splash-v30.js, requires-body=false, timeout=5, tag=淘宝闪购开屏回空
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/48df632602ab71539d526c949ae2d40c835d1704/taobao-flash-splash-v30.js, requires-body=false, timeout=5, tag=淘宝闪购开屏回空acs
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.o2o\.ad\.gateway\.get\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/48df632602ab71539d526c949ae2d40c835d1704/taobao-flash-splash-v30.js, requires-body=false, timeout=5, tag=淘宝闪购广告网关回空
+http-response ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route script-path=https://raw.githubusercontent.com/fuxin988/loon-/48df632602ab71539d526c949ae2d40c835d1704/taobao-flash-splash-v30.js, requires-body=true, timeout=5, tag=淘宝闪购启动配置净化
+
+[MitM]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, waimai-guide.ele.me, mtop.ele.me, alsc-config.ele.me, amdc.m.ele.me, fuss10.elemecdn.com, nr-op.elemecdn.com, cube.elemecdn.com, o2oad.elemecdn.com
