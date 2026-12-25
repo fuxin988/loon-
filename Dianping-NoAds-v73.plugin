@@ -86,8 +86,8 @@ request if ${url} ~= /^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/(ehc|titan
 request if ${url} ~= /^https?:\/\/p\.meituan\.com\/api\/privacy\/config/i then reject(404)
 
 [Script]
-http-request ^https?:\/\/img\.meituan\.net\/(?:dpmobile|goodsawardpic)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/dianping-clean-v73.js, requires-body=false, timeout=3, tag=大众点评素材清洗
-http-response ^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/picassovc script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/dianping-clean-v73.js, requires-body=true, timeout=10, tag=大众点评推广卡片清洗
+http-request ^https?:\/\/img\.meituan\.net\/(?:dpmobile|goodsawardpic)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/e0955535cd82ef7c28098a9302f8d4dcbd9c4d17/dianping-clean-v73.js, requires-body=false, timeout=3, tag=大众点评素材清洗
+http-response ^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/picassovc script-path=https://raw.githubusercontent.com/fuxin988/loon-/e0955535cd82ef7c28098a9302f8d4dcbd9c4d17/dianping-clean-v73.js, requires-body=true, timeout=10, tag=大众点评推广卡片清洗
 
 [MitM]
 hostname = mapi.dianping.com, catdot.dianping.com, 103.37.155.60, img.meituan.net, www.dpfile.com, rms.meituan.com, ddplus.meituan.net, awp-assets.meituan.net, s3plus.meituan.net, p.meituan.com
