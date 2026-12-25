@@ -1,0 +1,93 @@
+#!name = 大众点评去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/82/52/9e/82529ed2-176c-221f-4db6-fbdb099eda6d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.jpeg/512x512bb.jpg
+#!desc = v7.3 提速（2026-12-25请求记录：API中位69ms不慢，慢在MitM全域解密*.dianping.com+p*.meituan.net图片全解密、img脚本requires-body整图缓冲）：MitM收窄到精确域名、img素材脚本改http-request不缓冲正文；开屏三层拦截不变。v7.2 只堵预下载（2026-12-20首开只播一次证实时层有效、预下载落本地）：shark-dp/shark.dianping/mquic整拒逼回HTTPS mapi、HTTPDNS直连IP清单拒、loadsplashconfig扩到*.dianping.com；实时层不变；v7（v6 真机抓包：mapi 只有 TCP 连接被取消 0 字节、loadsplashconfig 搜不到，配置被 Shark/mquic 私有通道接管）：精确降级——只拒 UDP/QUIC 私有通道（mquic-*.meituan.com、shark-dp/shark.dianping 的 UDP）+ HTTPDNS 域名逼回系统 DNS+HTTPS，TCP 主业务网关不动（v2 整通道 TCP 全拒杀页面的教训不重蹈）；开屏配置 loadsplashconfig.bin 请求阶段 reject(404)；素材 dpmobile 脚本清洗。不碰登录/下单/支付。需 Loon 3.5.1(978)+、开 MitM 信任证书。排大陆全直连/抖音直连/微信直连上方；装后删旧版、卸载重装大众点评清已落本地素材冷启动，Loon保持开启。
+#!author = Muse
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-25
+#!tag = 大众点评,去广告,开屏
+#!type = normal
+#!version = 7.3
+
+[Rule]
+# 私有通道精确降级（v7 新增，抓包证据：mapi TCP 被取消 0 字节、配置走 Shark/mquic）：
+# 只拒 UDP/QUIC，TCP 主业务网关不动；域名清单学 ZenmoFeiShi 美团系（2026-10-25），范围收窄到点评相关
+# v7.2 预下载层：Shark TCP长连只拒UDP堵不住（首开只播一次=素材已落本地），整拒点评专属shark/mquic逼回HTTPS mapi（ZenmoFeiShi美团系同款，只取dp两主机不碰美团shark-mt/default/ps；主动REJECT给明确拒绝信号促降级）
+DOMAIN,shark-dp.meituan.com,REJECT
+DOMAIN,shark.dianping.com,REJECT
+DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
+AND,((DOMAIN,mapi.dianping.com),(PROTOCOL,UDP)),REJECT
+# HTTPDNS直连IP清单（ZenmoFeiShi 2026-10-25）：no-resolve只拒裸IP连接，域名业务不受影响，防预下载绕域名规则
+IP-CIDR,202.90.108.13/32,REJECT,no-resolve
+IP-CIDR,202.90.110.46/32,REJECT,no-resolve
+IP-CIDR,202.90.108.69/32,REJECT,no-resolve
+IP-CIDR,202.90.110.45/32,REJECT,no-resolve
+IP-CIDR,202.90.108.68/32,REJECT,no-resolve
+IP-CIDR,202.90.110.48/32,REJECT,no-resolve
+IP-CIDR,202.90.108.67/32,REJECT,no-resolve
+IP-CIDR,202.90.110.36/32,REJECT,no-resolve
+IP-CIDR,202.90.108.54/32,REJECT,no-resolve
+IP-CIDR,202.90.108.55/32,REJECT,no-resolve
+IP-CIDR,203.76.217.51/32,REJECT,no-resolve
+IP-CIDR,203.76.217.53/32,REJECT,no-resolve
+IP-CIDR,203.76.217.241/32,REJECT,no-resolve
+IP-CIDR,203.76.217.243/32,REJECT,no-resolve
+IP-CIDR,103.202.146.30/32,REJECT,no-resolve
+IP-CIDR,103.202.146.49/32,REJECT,no-resolve
+IP-CIDR,101.50.8.64/32,REJECT,no-resolve
+IP-CIDR,103.63.160.64/32,REJECT,no-resolve
+IP-CIDR,103.63.160.69/32,REJECT,no-resolve
+IP-CIDR,103.37.155.77/32,REJECT,no-resolve
+IP-CIDR,103.37.155.60/32,REJECT,no-resolve
+IP-CIDR,111.230.0.200/32,REJECT,no-resolve
+IP-CIDR,139.9.47.231/32,REJECT,no-resolve
+IP-CIDR,121.37.4.167/32,REJECT,no-resolve
+IP-CIDR,119.29.126.219/32,REJECT,no-resolve
+IP-CIDR,106.55.217.56/32,REJECT,no-resolve
+IP-CIDR,103.37.152.224/32,REJECT,no-resolve
+IP-CIDR,119.29.48.215/32,REJECT,no-resolve
+IP-CIDR,42.193.128.160/32,REJECT,no-resolve
+# HTTPDNS 拦截逼回系统 DNS（防直连 IP 绕过 MitM；只拒解析服务域名，不碰业务域名）
+DOMAIN,httpdns.meituan.com,REJECT
+DOMAIN,httpdnsvip.meituan.com,REJECT
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
+
+# 过0点兜底：开屏素材预下载域名 QUIC 全拒，逼回 TCP 过 MitM 清洗（只拒 UDP，正常图片 TCP 不受影响）
+AND,((DOMAIN,img.meituan.net),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-WILDCARD,p*.meituan.net),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,ddplus.meituan.net),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,www.dpfile.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,catdot.dianping.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,awp-assets.meituan.net),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,s3plus.meituan.net),(PROTOCOL,UDP)),REJECT
+
+[Rewrite]
+# 开屏配置（当前版接口带 .bin 后缀，请求阶段 404 整拒）
+request if ${url} ~= /^https?:\/\/[\w.-]+\.dianping\.com\/mapi\/operating\/loadsplashconfig(\.bin)?/i then reject(404)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/indexopsmodules(\.bin)?/i then reject(404)
+request if ${url} ~= /^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack/i then reject(404)
+request if ${url} ~= /^https?:\/\/103\.37\.155\.60\/fetch/i then reject(404)
+# 纯广告接口
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction/i then reject(404)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/adshopping/i then reject(404)
+request if ${url} ~= /^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion/i then reject(404)
+# 广告素材图
+request if ${url} ~= /^https?:\/\/img\.meituan\.net\/goodsawardpic\/\w+\.gif/i then reject_img(200)
+
+# 预下载/组件配置（fmz200 成熟版同款，v7 漏补）
+request if ${url} ~= /^https?:\/\/awp-assets\.meituan\.net\/hfe\/fep\/\w+\.json/i then reject(404)
+request if ${url} ~= /^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf/i then reject(404)
+request if ${url} ~= /^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/(ehc|titansx|ddblue|edfu)\//i then reject(404)
+request if ${url} ~= /^https?:\/\/p\.meituan\.com\/api\/privacy\/config/i then reject(404)
+
+[Script]
+http-request ^https?:\/\/img\.meituan\.net\/(?:dpmobile|goodsawardpic)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/dianping-clean-v73.js, requires-body=false, timeout=3, tag=大众点评素材清洗
+http-response ^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/picassovc script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/dianping-clean-v73.js, requires-body=true, timeout=10, tag=大众点评推广卡片清洗
+
+[MitM]
+hostname = mapi.dianping.com, catdot.dianping.com, 103.37.155.60, img.meituan.net, www.dpfile.com, rms.meituan.com, ddplus.meituan.net, awp-assets.meituan.net, s3plus.meituan.net, p.meituan.com
