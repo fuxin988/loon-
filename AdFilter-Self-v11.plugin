@@ -1,0 +1,33 @@
+#!name = 广告过滤器（自写版）
+#!desc = 拦截 DoubleClick/小米广告/电信广告等通用广告域名与快递100广告接口。 自写优化版 v1.1，覆盖等价，勿与原版同开。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-25
+#!tag = 去广告,通用
+#!type = normal
+#!version = 1.1
+
+#!icon = https://raw.githubusercontent.com/Vbaethon/HOMOMIX/d0eb5a2178b20f2cd8bd2c3d6294673794f13741/Icon/Color/Adblock.png
+
+[Rule]
+DOMAIN, acdn.adnxs.com, REJECT
+DOMAIN, mediation.adnxs.com, REJECT
+DOMAIN, sin3-ib.adnxs.com, REJECT
+DOMAIN, sdkconfig.ad.xiaomi.com, REJECT
+DOMAIN, data.mistat.xiaomi.com, REJECT
+DOMAIN, tracking.intl.miui.com, REJECT
+DOMAIN, business.msstatic.com, REJECT
+DOMAIN-SUFFIX, v1d.szbdyd.com, REJECT
+URL-REGEX, ^http://cdn\.wup\.huya\.com/launch/queryHttpDns$, REJECT
+DOMAIN-SUFFIX, m1.ad.10010.com, REJECT
+DOMAIN, ad.21cn.com, REJECT
+DOMAIN, ad.k.21cn.com, REJECT
+DOMAIN, admarket.21cn.com, REJECT
+DOMAIN, adshows.21cn.com, REJECT
+IP-CIDR, 122.229.8.47/32, REJECT, no-resolve
+IP-CIDR, 122.229.29.89/32, REJECT, no-resolve
+URL-REGEX, ^http://p\.kuaidi100\.com/mobile/mobileapi\.do, REJECT-DICT
+URL-REGEX, ^http://p\.kuaidi100\.com/advertisement/, REJECT-DICT
+DOMAIN, mall-dsp2.qinlinkeji.com, REJECT
+DOMAIN, mallapi2.qinlinkeji.com, REJECT
+DOMAIN, open-pixon.ads-pixiv.net, REJECT
