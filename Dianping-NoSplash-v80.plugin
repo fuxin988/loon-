@@ -1,0 +1,38 @@
+#!name = 大众点评仅去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/82/52/9e/82529ed2-176c-221f-4db6-fbdb099eda6d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.jpeg/512x512bb.jpg
+#!desc = v8.0 仅去开屏（2026-12-26从0收窄：v7.4拒indexopsmodules/awp-assets/ddplus等首页运营与组件配置致图标加载不出，本版全部删除，不碰首页图标/信息流/搜索/下单/支付；只堵开屏四层——调度HTTPDNS域名、传输shark专属主机整拒+mquic/mapi只拒UDP逼回HTTPS、配置loadsplashconfig/catdot-hijack/intelliindex/wdrpreload请求阶段回绝堵过0点预下载、素材直连IP fetch拒；MitM只mapi+catdot两精确域名不解密图片CDN防慢防图标误伤）。装后删旧版、卸载重装大众点评清已落本地素材冷启动，Loon保持开启，过0点首开再验。排直连类插件上方。
+#!author = Muse
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-26
+#!tag = 大众点评,开屏
+#!type = normal
+#!version = 8.0
+
+[Rule]
+# 调度层：HTTPDNS解析服务域名拒，逼回系统DNS（只拒解析服务，不碰业务域名；不带IP清单防mapi轮换到清单IP误伤）
+DOMAIN,httpdns.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsvip.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT-NO-DROP
+# 传输层：点评专属shark主机整拒（私有长连下发开屏配置，TCP只拒UDP堵不住过0点预下载）；mquic/mapi只拒UDP/QUIC，TCP业务不动
+DOMAIN,shark-dp.meituan.com,REJECT-NO-DROP
+DOMAIN,shark.dianping.com,REJECT-NO-DROP
+AND,((DOMAIN-WILDCARD,mquic-*.meituan.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,mapi.dianping.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+# 素材层：开屏直连IP fetch（fmz200同款，规则层拒裸IP）
+IP-CIDR,103.37.155.60/32,REJECT-NO-DROP,no-resolve
+# 核心业务TCP直连兜底
+DOMAIN,mapi.dianping.com,DIRECT
+
+[Rewrite]
+# 配置层：开屏配置（含.bin变体）请求阶段回绝，预下载拿不到投放指令=过0点不复现
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/loadsplashconfig(\.bin)?/i then reject(404)
+request if ${url} ~= /^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack/i then reject(404)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction/i then reject(404)
+
+[MitM]
+hostname = mapi.dianping.com, catdot.dianping.com
