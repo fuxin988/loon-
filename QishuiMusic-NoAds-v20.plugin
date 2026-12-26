@@ -1,0 +1,25 @@
+#!name = 汽水音乐去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ba/70/a4/ba70a4b4-79a5-13f5-f14d-0a66e15f0b44/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!desc = v2.0 全广告：去开屏、信息流广告位、营销/VIP弹窗配置（抓包176：Luna 22.2.1，广告素材通道fancyapi/-ad-byteimg已被广告平台拦截器拒，弹窗与开屏配置走汽水api/conf一方接口，故MitM清洗广告与弹窗字段）。不改会员权益/试听时长，不碰登录/播放。依赖已装HTTPDNS拦截器+广告平台拦截器。需MitM证书。装后卸载重装汽水清本地素材，Loon开着冷启动验证，过0点首开再验。若加载异常先关本插件恢复。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 汽水音乐,去广告
+#!type = normal
+#!version = 2.0
+
+[Rule]
+AND,((DOMAIN-KEYWORD,-ad-),(DOMAIN-SUFFIX,byteimg.com)),REJECT
+DOMAIN-SUFFIX,fancyapi.com,REJECT
+DOMAIN-KEYWORD,pangolin-sdk-toutiao,REJECT
+AND,((DOMAIN-SUFFIX,qishui.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+DOMAIN-SUFFIX,qishui.com,DIRECT
+
+[Rewrite]
+^https:\/\/(?:api|conf)\d+-hl\.qishui\.com\/(?:[^?]*?\/)?(?:splash|boot_?ad|advert\w*|open_?screen|launch_?ad|reward_?ad|popup)(?:\/|\?|$) reject-dict
+
+[Script]
+http-response ^https:\/\/(?:api|conf)\d+-hl\.qishui\.com\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/4137fed54157436d660bd9d69c0e07fe54a2cd6b/qishui-clean-v20.js, requires-body=true, timeout=3, tag=汽水广告清洗
+
+[MitM]
+hostname = api3-hl.qishui.com, api5-hl.qishui.com, conf3-hl.qishui.com, conf5-hl.qishui.com
