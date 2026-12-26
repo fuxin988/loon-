@@ -1,0 +1,102 @@
+#!name = 抖音直连
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4f/47/1a/4f471a17-dc88-2e51-0155-071935b78b70/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-85-220.png/512x512bb.jpg
+#!desc = v1.1：插件内先拒广告素材（-ad- byteimg/fancyapi/pangolin，REJECT-NO-DROP）再字节共享后缀DIRECT，防直连抢序放行汽水/抖音广告素材；其余域名清单不变。汽水去广告仍须排本插件上方（tnc/QUIC圈定在汽水插件）。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-19 17:55:00
+#!tag = 抖音,直连
+#!type = normal
+#!version = 1.1
+
+[Rule]
+# 广告素材先拒（防下方byteimg/zijieapi等共享后缀DIRECT抢序放行）
+AND,((DOMAIN-KEYWORD,-ad-),(DOMAIN-SUFFIX,byteimg.com)),REJECT-NO-DROP
+DOMAIN-SUFFIX,fancyapi.com,REJECT-NO-DROP
+DOMAIN-KEYWORD,pangolin-sdk-toutiao,REJECT-NO-DROP
+# 抖音主站与分享落地页
+DOMAIN-SUFFIX,douyin.com,DIRECT
+DOMAIN-SUFFIX,iesdouyin.com,DIRECT
+DOMAIN-SUFFIX,iesdouyin.net,DIRECT
+# 抖音核心 API（推荐流/评论/主页/直播信令都在这些域下）
+DOMAIN-SUFFIX,amemv.com,DIRECT
+DOMAIN-SUFFIX,amemv.cn,DIRECT
+DOMAIN-SUFFIX,amemv.net,DIRECT
+DOMAIN-SUFFIX,snssdk.com,DIRECT
+DOMAIN-SUFFIX,zijieapi.com,DIRECT
+# 抖音活动/短视频/音乐/直播子域
+DOMAIN-SUFFIX,douyinact.com,DIRECT
+DOMAIN-SUFFIX,douyinact.net,DIRECT
+DOMAIN-SUFFIX,douyinclips.com,DIRECT
+DOMAIN-SUFFIX,douyinhanyu.com,DIRECT
+DOMAIN-SUFFIX,douyinliving.com,DIRECT
+DOMAIN-SUFFIX,douyinmusicclips.com,DIRECT
+DOMAIN-SUFFIX,douyinmusicvideo.com,DIRECT
+DOMAIN-SUFFIX,douyinshortvideo.com,DIRECT
+DOMAIN-SUFFIX,douyinvideo.net,DIRECT
+DOMAIN-SUFFIX,dymusictape.com,DIRECT
+DOMAIN-SUFFIX,dymusicvideo.com,DIRECT
+DOMAIN-SUFFIX,dyshortvideo.com,DIRECT
+DOMAIN-SUFFIX,dyvideotape.com,DIRECT
+# 视频/图片/静态资源 CDN（刷视频大流量走这里）
+DOMAIN-SUFFIX,douyinvod.com,DIRECT
+DOMAIN-SUFFIX,idouyinvod.com,DIRECT
+DOMAIN-SUFFIX,douyinpic.com,DIRECT
+DOMAIN-SUFFIX,idouyinpic.com,DIRECT
+DOMAIN-SUFFIX,douyinstatic.com,DIRECT
+DOMAIN-SUFFIX,idouyinstatic.com,DIRECT
+DOMAIN-SUFFIX,douyincdn.com,DIRECT
+DOMAIN-SUFFIX,pstatp.com,DIRECT
+DOMAIN-SUFFIX,byteimg.com,DIRECT
+# 抖音电商（商城/直播带货/抖店）
+DOMAIN-SUFFIX,douyinec.com,DIRECT
+DOMAIN-SUFFIX,jinritemai.com,DIRECT
+DOMAIN-SUFFIX,jinritemai-inc.com,DIRECT
+DOMAIN-SUFFIX,ecombdapi.com,DIRECT
+DOMAIN-SUFFIX,ecombdimg.com,DIRECT
+DOMAIN-SUFFIX,ecombdstatic.com,DIRECT
+DOMAIN-SUFFIX,ecombdvod.com,DIRECT
+DOMAIN-SUFFIX,ecom-lightapp.com,DIRECT
+# 字节 CDN 与调度（抖音实际使用，blackmatrix7 ByteDance 表内）
+DOMAIN-SUFFIX,zjcdn.com,DIRECT
+DOMAIN-SUFFIX,zijiecdn.cn,DIRECT
+DOMAIN-SUFFIX,zijiecdn.com,DIRECT
+DOMAIN-SUFFIX,zijiecdn.net,DIRECT
+DOMAIN-SUFFIX,zijieimg.cn,DIRECT
+DOMAIN-SUFFIX,zijieimg.com,DIRECT
+DOMAIN-SUFFIX,zijieimg.net,DIRECT
+DOMAIN-SUFFIX,bytecdn.cn,DIRECT
+DOMAIN-SUFFIX,bytecdn.com,DIRECT
+DOMAIN-SUFFIX,bytecdntp.com,DIRECT
+DOMAIN-SUFFIX,byted-static.com,DIRECT
+DOMAIN-SUFFIX,bytefcdn.com,DIRECT
+DOMAIN-SUFFIX,bytefcdnrd.com,DIRECT
+DOMAIN-SUFFIX,bytescm.com,DIRECT
+DOMAIN-SUFFIX,bytegecko.com,DIRECT
+DOMAIN-SUFFIX,bytegoofy.com,DIRECT
+DOMAIN-SUFFIX,bytehwm.com,DIRECT
+DOMAIN-SUFFIX,bdgslb.com,DIRECT
+DOMAIN-SUFFIX,bytegslb.com,DIRECT
+DOMAIN-SUFFIX,zjgslb.com,DIRECT
+DOMAIN,lf3-static.bytednsdoc.com,DIRECT
+# 字节 API/短链
+DOMAIN-SUFFIX,bytedance.com,DIRECT
+DOMAIN-SUFFIX,bytedance.cn,DIRECT
+DOMAIN-SUFFIX,bytedance.net,DIRECT
+DOMAIN-SUFFIX,bytedance.org,DIRECT
+DOMAIN-SUFFIX,bytedanceapi.com,DIRECT
+DOMAIN-SUFFIX,bytedancevod.com,DIRECT
+DOMAIN-SUFFIX,bytedanceoss.net,DIRECT
+DOMAIN-SUFFIX,zijieurl.cn,DIRECT
+DOMAIN-SUFFIX,zijieurl.com,DIRECT
+DOMAIN-SUFFIX,zijieurl.net,DIRECT
+DOMAIN-SUFFIX,zijiewap.cn,DIRECT
+DOMAIN-SUFFIX,zijiewap.com,DIRECT
+DOMAIN-SUFFIX,zijiewap.net,DIRECT
+DOMAIN-SUFFIX,zlinkurl.cn,DIRECT
+DOMAIN-SUFFIX,zlinkurl.com,DIRECT
+DOMAIN-SUFFIX,zjurl.cn,DIRECT
+DOMAIN-SUFFIX,bdurl.net,DIRECT
+DOMAIN-SUFFIX,byteurl.cn,DIRECT
+DOMAIN-SUFFIX,ugsdk.cn,DIRECT
+# blackmatrix7 DouYin 表内 IP
+IP-CIDR,183.226.54.181/32,DIRECT,no-resolve

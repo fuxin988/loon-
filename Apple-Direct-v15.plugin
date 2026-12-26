@@ -1,0 +1,55 @@
+#!name = 苹果直连
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/60/3f/08/603f0813-d8d8-4478-3373-5a63288415e6/AppIcon-0-1x_U007epad-0-0-0-1-0-0-P3-85-220-0.png/512x512bb.jpg
+#!desc = v1.5：akadns三条DOMAIN-KEYWORD收窄为DOMAIN-SUFFIX防子串误配；17.0.0.0/8为苹果自有网段保留（裸IP直连加速，广告放行面可忽略，已回读命中验证）。其余清单不变。Apple Intelligence/News/TV+等地区服务异常关本插件恢复。删旧重导入刷新图标。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-19 15:40:00
+#!tag = 苹果,直连
+#!type = normal
+#!version = 1.5
+
+[Rule]
+# 苹果主域名（官网/支持/退款/账号/App Store/iTunes/推送/支付网关全在子域名下）
+DOMAIN-SUFFIX,apple.com,DIRECT
+DOMAIN-SUFFIX,apple.com.cn,DIRECT
+DOMAIN-SUFFIX,apple.cn,DIRECT
+DOMAIN-SUFFIX,apple.net,DIRECT
+# iCloud
+DOMAIN-SUFFIX,icloud.com,DIRECT
+DOMAIN-SUFFIX,icloud.com.cn,DIRECT
+DOMAIN-SUFFIX,icloud-content.com,DIRECT
+DOMAIN-SUFFIX,icloud-content.com.cn,DIRECT
+# App Store / iTunes 静态资源与下载
+DOMAIN-SUFFIX,mzstatic.com,DIRECT
+DOMAIN-SUFFIX,aaplimg.com,DIRECT
+DOMAIN-SUFFIX,cdn-apple.com,DIRECT
+DOMAIN-SUFFIX,appldnld.apple.com.edgesuite.net,DIRECT
+# 地图
+DOMAIN-SUFFIX,apple-mapkit.com,DIRECT
+DOMAIN-SUFFIX,apple-maps.cn,DIRECT
+# 媒体/电视
+DOMAIN-SUFFIX,applemusic.com,DIRECT
+DOMAIN-SUFFIX,appletv.com,DIRECT
+DOMAIN-SUFFIX,applepodcasts.com,DIRECT
+# 苹果专用 CDN 主机（共享 CDN 只收精确主机，不整域）
+DOMAIN,apple-events.akamaized.net,DIRECT
+DOMAIN,p-events-delivery.akamaized.net,DIRECT
+DOMAIN,icons.axm-usercontent-apple.com,DIRECT
+DOMAIN,lookup-api.apple.com.edgekey.net,DIRECT
+DOMAIN-SUFFIX,apple.com.akadns.net,DIRECT
+DOMAIN-SUFFIX,icloud.com.akadns.net,DIRECT
+DOMAIN-SUFFIX,apple-support.akadns.net,DIRECT
+# 苹果 IP 段（blackmatrix7 Apple 规则集）
+IP-CIDR,17.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,139.178.128.0/18,DIRECT,no-resolve
+IP-CIDR,144.178.0.0/19,DIRECT,no-resolve
+IP-CIDR,144.178.36.0/22,DIRECT,no-resolve
+IP-CIDR,144.178.48.0/20,DIRECT,no-resolve
+IP-CIDR,192.35.50.0/24,DIRECT,no-resolve
+IP-CIDR,198.183.17.0/24,DIRECT,no-resolve
+IP-CIDR,205.180.175.0/24,DIRECT,no-resolve
+IP-CIDR,63.92.224.0/19,DIRECT,no-resolve
+IP-CIDR,65.199.22.0/23,DIRECT,no-resolve
+IP-CIDR6,2403:300::/32,DIRECT,no-resolve
+IP-CIDR6,2620:149::/32,DIRECT,no-resolve
+IP-CIDR6,2a01:b740::/32,DIRECT,no-resolve

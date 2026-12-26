@@ -1,0 +1,20 @@
+#!name=米家去开屏广告
+#!desc=v1.2收窄：只回空openingBanner双开屏接口（删banner/carousel/myTab整拒，超开屏范围易误伤商城/我的页）+sdkconfig广告SDK配置拒+home.mi.com拒UDP/QUIC逼回TCP过MitM防绕过，全部REJECT-NO-DROP，MitM只home.mi.com。不碰api.io.mi.com设备控制。装后卸载重装米家清本地素材冷启动，过0点首开再验。
+#!author=fuxin988
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fb/86/a6/fb86a64b-a375-b630-b067-6b145e14b0fb/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-0-85-220.png/512x512bb.jpg
+#!version=1.2
+#!date=2026-12-19 17:35:00
+
+[Rule]
+# 广告SDK配置域名整拒（fmz200同款）
+DOMAIN,sdkconfig.ad.xiaomi.com,REJECT-NO-DROP
+# 只拒home.mi.com的UDP/QUIC，逼回TCP HTTPS过MitM，防开屏配置走HTTP/3绕过Rewrite；TCP商城/设备业务不受影响
+AND,((DOMAIN,home.mi.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,home.mi.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/home\.mi\.com\/cgi-op\/api\/v\d+\/recommendation\/openingBanner/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/home\.mi\.com\/cgi-op\/api\/v\d+\/resource\/realtime\/openingBanner/i then reject_dict(200)
+
+[MITM]
+hostname = home.mi.com
