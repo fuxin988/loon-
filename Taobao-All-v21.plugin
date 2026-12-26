@@ -1,0 +1,49 @@
+#!name = 淘宝去广告合并版
+#!desc = v2.1 优化版（功能同v2.0真机已确认版，最小改动）：AMDC调度无条件拒（appkey在POST body，旧URL门控永不命中）、补裸acs.m.taobao.com QUIC/私有通道（同步1688 v5.1写法）、10条REJECT改REJECT-NO-DROP防转圈、MitM通配*.gds.alibabadns.com收窄为acs/guide-acs/trade-acs三个精确gds主机防拖慢误伤。v2.0原功能： 抓包实证合并版：去开屏（配置回空+开屏段清空+开屏视频清洗，逛逛视频放行）、首页双旦红色活动横幅（原位换分隔条不删section保淘字火箭）、底部消费券条、我的页领券中心+猜你喜欢+社区广场。不动顶栏/搜索框/图标行/商品流/底栏/分页/refresh/登录支付订单。代价：封trade私有通道商详购物车冷开可能等十几秒。删旧淘宝去开屏/我的页精简后导入本版，排大陆全直连上方，卸载重装淘宝清本地开屏素材冷启动验证。需开MitM信任证书。
+#!author = fuxin988
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
+#!date = 2026-12-26
+#!version = 2.1
+
+[Argument]
+hide_mine_icons = switch,false,tag=我的页隐藏图标行,desc=开启后移除芭芭农场/领淘金币等图标行（默认关）
+hide_mine_coupon = switch,true,tag=我的页隐藏领券中心,desc=开启后移除领券中心卡片
+hide_mine_guess = switch,true,tag=我的页隐藏猜你喜欢,desc=开启后移除猜你喜欢/社区广场及底部推荐流
+hide_home_campaign = switch,true,tag=首页隐藏活动横幅券条开屏段,desc=开启后活动横幅换分隔条、清底部券条与开屏段
+
+[Rule]
+# 调度层：AMDC无条件拒逼回系统DNS（同SDK实证appkey在POST body不在URL，带appkey门控永不命中）
+URL-REGEX,^https?://(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)/amdc/mobileDispatch,REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+DOMAIN,atoken.m.taobao.com,DIRECT
+DOMAIN,ossgw.alicdn.com,DIRECT
+DOMAIN,hudong.alicdn.com,DIRECT
+
+[Rewrite]
+^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch reject
+^https?:\/\/(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/ header-replace Accept-Encoding gzip
+^https?:\/\/(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?!idle) header-replace Accept-Encoding gzip
+^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?!idle) header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\. header-replace Accept-Encoding gzip
+^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\. header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+^https://(acs|guide-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/ reject-dict
+
+[Script]
+http-request ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/d195432c1e31699fcfa1c0ee4779916a1706f09e/taobao-all-v20.js, requires-body=true, timeout=5, tag=淘宝我的页推荐流请求拦截
+http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:wireless\.home\.newface\.awesome\.get|cloudvideo\.video\.query|reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/d195432c1e31699fcfa1c0ee4779916a1706f09e/taobao-all-v20.js, requires-body=true, timeout=10, argument=[{hide_mine_icons},{hide_mine_coupon},{hide_mine_guess},{hide_home_campaign}], tag=淘宝去广告合并清洗
+http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.awesome\.recommend|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/d195432c1e31699fcfa1c0ee4779916a1706f09e/taobao-all-v20.js, requires-body=true, timeout=10, argument=[{hide_mine_icons},{hide_mine_coupon},{hide_mine_guess},{hide_home_campaign}], tag=淘宝我的页猜你喜欢清理
+
+[Mitm]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, acs.m.taobao.com.gds.alibabadns.com, guide-acs.m.taobao.com.gds.alibabadns.com, trade-acs.m.taobao.com.gds.alibabadns.com

@@ -1,0 +1,38 @@
+#!name = 1688去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/21/49/75/2149750a-97ed-fe81-156f-a53161d440a0/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg
+#!desc = v5.2 优化版：补trade-acs.m.taobao.com及其gds变体QUIC/私有通道（与淘宝合并版同步，防开屏配置预下载绕MitM；trade封通道代价同淘宝版已知）；素材层修复永不命中——ae01/cbu01补进MitM，gw/img/g为淘宝共享商品图CDN不解密（防拖慢淘宝/1688图片）故从Rewrite删除，素材兜底保留heic/cloudvideo/ae01/cbu01的octopus特征，投放指令靠getadv配置层堵。v5.1原说明： 只去1688开屏（抓包175：开屏素材已落本地、无getadv/octopus请求，AMDC已被拒；补acs.m.taobao.com QUIC/私有协议逼回HTTPS让getadv重写能命中、getadv放宽http/尾随、素材补cloudvideo解密），过24点首开兜底三层堵：配置getadv双域回空、素材heic/octopus拦截、通道精确主机逼回HTTPS+AMDC按UA门控。与淘宝/淘宝闪购插件互不干扰：无全后缀规则、无amdc整域名拒、不碰淘宝splash/cloudvideo/poplayer。需开MitM信任证书。装后删旧版导入，卸载重装1688清已落本地素材冷启动；之后预下载链路全堵。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 去广告,1688,开屏广告
+#!type = normal
+#!version = 5.2
+
+[Rule]
+# 共享通道层（三插件逐字相同，幂等重复）：精确主机QUIC/私有协议逼回HTTPS，防预下载绕过MitM
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+# AMDC调度按UA门控（1688 UA含Alibaba），不整域名拒、不影响其他阿里系App
+AND,((URL-REGEX,"^https?://[^/]+/amdc/mobileDispatch"),(USER-AGENT,"Alibaba*")),REJECT-NO-DROP
+
+[Rewrite]
+# 配置层：1688开屏配置接口独占归属，精确getadv双域回空字典，预下载拿不到投放指令
+^https?://(acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.alibaba\.advertisementservice\.[^/?]+(?:/|\?|$) reject-dict
+^https?://(acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.alibaba\.[^/?]*(splash|bootup)[^/?]*(?:/|\?|$) reject-dict
+# 素材层：heic全屏开屏图（octopus/tps尺寸，fmz200同款特征）
+^https://heic\.alicdn\.com/imgextra/.*(octopus|tps-[0-9]+-(1[6-9][0-9][0-9]|2[0-9][0-9][0-9]|3[0-2][0-9][0-9]))[^?]*\.(jpg|jpeg|png|webp) reject-img
+# 素材层：alicdn开屏图/视频（octopus关键词 distinctive，不按尺寸猜商品图）
+^https://(heic|ae01|cbu01|cloudvideo)\.alicdn\.com/.*octopus[^?]*\.(jpg|jpeg|png|webp|mp4|mov) reject-img
+
+[MITM]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, guide-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com, trade-acs.m.taobao.com.gds.alibabadns.com, heic.alicdn.com, cloudvideo.alicdn.com, ae01.alicdn.com, cbu01.alicdn.com
