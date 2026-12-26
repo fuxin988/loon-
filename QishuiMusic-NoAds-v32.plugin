@@ -1,0 +1,54 @@
+#!name = 汽水音乐去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ba/70/a4/ba70a4b4-79a5-13f5-f14d-0a66e15f0b44/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!desc = v3.2：tnc调度正则放宽（tnc任意编号/机房）关opaque/HTTPDNS/QUIC并删dispatch，api/api5-lq/beta-luna/webcast-open/tnc精确拒QUIC+UDP逼回TCP过MitM防过0点绕过，广告素材拒改REJECT-NO-DROP，zijieapi直连收窄到tnc调度主机。不解密api/conf*-hl证书固定域名，不碰登录/播放。依赖可莉HTTPDNS拦截器+广告平台拦截器。装后卸载重装汽水清本地素材冷启动，过0点首开再验。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 汽水音乐,去广告
+#!type = normal
+#!version = 3.2
+
+[Rule]
+# 广告素材通道（排抖音直连byteimg DIRECT上方，本插件内先拒）
+AND,((DOMAIN-KEYWORD,-ad-),(DOMAIN-SUFFIX,byteimg.com)),REJECT-NO-DROP
+DOMAIN-SUFFIX,fancyapi.com,REJECT-NO-DROP
+DOMAIN-KEYWORD,pangolin-sdk-toutiao,REJECT-NO-DROP
+# 精确圈定QUIC/UDP：逼回TCP HTTPS过MitM清洗，防调度/配置走HTTP3绕过（过0点预下载同理）；TCP业务不动
+AND,((DOMAIN,api.qishui.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,api.qishui.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,api5-lq.qishui.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,api5-lq.qishui.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,beta-luna.douyin.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,beta-luna.douyin.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,webcast-open.douyin.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,webcast-open.douyin.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN-KEYWORD,tnc),(DOMAIN-SUFFIX,zijieapi.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-KEYWORD,tnc),(DOMAIN-SUFFIX,zijieapi.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+# 业务直连兜底（zijieapi共享后缀收窄到tnc调度主机，不整域放行）
+DOMAIN-SUFFIX,qishui.com,DIRECT
+DOMAIN,beta-luna.douyin.com,DIRECT
+DOMAIN,webcast-open.douyin.com,DIRECT
+AND,((DOMAIN-KEYWORD,tnc),(DOMAIN-SUFFIX,zijieapi.com)),DIRECT
+
+[Rewrite]
+response if ${url} ~= /^https:\/\/tnc\d*-[a-z0-9-]+\.zijieapi\.com\/get_domains\/v\d+/i then response.json.replace(["data.opaque_data_enabled", "data.ttnet_http_dns_enabled", "data.ttnet_quic_enabled", "data.ttnet_tt_http_dns"], [0, 0, 0, 0])
+response if ${url} ~= /^https:\/\/tnc\d*-[a-z0-9-]+\.zijieapi\.com\/get_domains\/v\d+/i then response.json.jq(".data.ttnet_dispatch_actions |= map(select(.action != \"dispatch\" and .action != \"tc\"))")
+request if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/commerce\/upsells_config\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/(api|api5-lq)\.qishui\.com\/luna\/ads\//i then reject_dict(200)
+request if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/ads\//i then reject_dict(200)
+request if ${url} ~= /^https:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/feed\/\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/treasure\/entrance\/config\?/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/me\?/i then response.json.delete("reward_ad_banner")
+request if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/activities\?/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/feed\/song-tab\?/i then response.json.jq("del(.items[] | select(.type == \"video_track_mix\"))")
+response if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/card\?/i then response.json.delete("preview_guide")
+response if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/card\?/i then response.json.jq("del(.card_items[] | select(has(\"priority_display\")))")
+request if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/media_ads\?/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/more-panel\?/i then response.json.jq(".blocks |= map(select(.type != \"related_video\"))")
+request if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/commerce\/upsells\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/commerce\/v2\/commerce_info\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/listen-video\/reminder\?/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/(beta-luna\.douyin|api5-lq\.qishui)\.com\/luna\/me\/recently-played-media\?/i then response.json.jq(".media |= map(select(.type != \"video\"))")
+
+[MitM]
+hostname = webcast-open.douyin.com, beta-luna.douyin.com, api.qishui.com, api5-lq.qishui.com, tnc*-*.zijieapi.com
