@@ -1,0 +1,34 @@
+#!name = 1688去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/19/68/a0/1968a03a-9968-6dc9-28e0-b647a836e81b/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg
+#!desc = v7.0 从0重写仅去开屏（抓包179实证：卸载重装首开，AMDC已被拒但开屏仍出，配置走acs mtop.alibaba.cbu.app.homepage.startup的operation.content/videoContent当日投放，素材cdn.ynuf.aliapp.org）。四层：调度AMDC域名+裸IP拒；传输acs/guide/trade-acs QUIC与443非HTTPS私有协议逼回HTTPS过MitM；配置startup及advertisement/splash/bootup接口reject-dict回空堵过0点预下载；素材ynuf域+octopus/全屏特征拒。不碰首页/搜索/订单/购物车/支付/登录/消息。装后卸载重装1688清已落本地素材冷启动，过0点首开再验。需MitM证书。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 1688,阿里巴巴,去广告,开屏
+#!type = normal
+#!version = 7.0
+
+[Rule]
+DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
+URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
+URL-REGEX,^http:\/\/amdc\.m\.taobao\.com(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+DOMAIN,cdn.ynuf.aliapp.org,REJECT-NO-DROP
+DOMAIN-SUFFIX,1688.com,DIRECT
+DOMAIN,acs.m.taobao.com,DIRECT
+
+[Rewrite]
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.alibaba\.cbu\.app\.homepage\.startup\/ reject-dict
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.[^\/]+\/ reject-dict
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/[^\/]*(?:splash|bootup)[^\/]*\/ reject-dict
+^https?:\/\/cdn\.ynuf\.aliapp\.org\/ reject
+^https?:\/\/[^\/]*\.alicdn\.com\/[^?]*octopus[^?]* reject
+^https?:\/\/[^\/]*\.alicdn\.com\/[^?]*tps-(?:750|1080|1125|1170|1179|1206|1242|1284|1290|1320)-(?:1[6-9]\d{2}|2\d{3})[^?]* reject
+
+[MitM]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, cdn.ynuf.aliapp.org
