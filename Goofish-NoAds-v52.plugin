@@ -1,0 +1,41 @@
+#!name = 闲鱼去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d0/20/fa/d020fad5-064c-42f9-3381-ad2481e05b79/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+#!desc = v5.2 四层优化版（对照Hey闲鱼v9学方法）：调度层AMDC改https?+闲鱼UA三变体（中文/编码/Goofish）门控REJECT-NO-DROP；传输层补acs/g-acs.m.goofish.com与acs.m.taobao.com及gds变体QUIC/443私有协议逼回HTTPS（旧版传输层裸奔）；接口层开屏splash.ads回空扩gds变体；我的页脚本修双条件打架（工具区index=3但biz非head/user/trade不再误杀，entry营销区仍删）。去开屏、我的页底部广告/猜你喜欢。不碰登录/订单/支付/消息。装后杀闲鱼重开进我的页；仍有旧广告时闲鱼内清缓存再重开，开屏素材已落本地需卸载重装清一次。需开MitM信任证书。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 闲鱼,去广告,开屏
+#!type = normal
+#!version = 5.2
+
+[Rule]
+# 调度层：AMDC按闲鱼UA门控（共享调度主机不整拒，防误伤其他阿里系App）
+AND,((URL-REGEX,"^https?://[^/]+/amdc/mobileDispatch"),(USER-AGENT,"闲鱼*")),REJECT-NO-DROP
+AND,((URL-REGEX,"^https?://[^/]+/amdc/mobileDispatch"),(USER-AGENT,"%E9%97%B2%E9%B1%BC*")),REJECT-NO-DROP
+AND,((URL-REGEX,"^https?://[^/]+/amdc/mobileDispatch"),(USER-AGENT,"*Goofish*")),REJECT-NO-DROP
+# 传输层：核心网关QUIC/私有协议逼回HTTPS过MitM（Hey闲鱼v9同款圈定）
+AND,((DOMAIN-SUFFIX,goofish.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.goofish.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,g-acs.m.goofish.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.goofish.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.goofish.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,g-acs.m.goofish.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,g-acs.m.goofish.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+
+[Rewrite]
+# 配置层：开屏接口回空（含gds变体）
+^https?:\/\/(?:(?:g-)?acs\.m\.goofish\.com|acs\.m\.taobao\.com)(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads reject-dict
+# 我的页每次拿完整响应（删缓存校验头，避免304用本地旧广告数据）
+^https?:\/\/(?:(?:g-)?acs\.m\.goofish\.com|acs\.m\.taobao\.com)(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ header-del if-none-match If-None-Match if-modified-since If-Modified-Since
+# 剥压缩协商头防zstd正文解析失败原样放行
+^https?:\/\/(?:(?:g-)?acs\.m\.goofish\.com|acs\.m\.taobao\.com)(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ header-replace Accept-Encoding gzip
+
+[Script]
+http-response ^https?:\/\/(?:(?:g-)?acs\.m\.goofish\.com|acs\.m\.taobao\.com)(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/f336e44d26e066c008d70510efd086243ddefbd0/goofish-clean-v52.js, requires-body=true, timeout=8, tag=闲鱼我的页底部广告净化
+
+[MitM]
+hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com, acs.m.goofish.com.gds.alibabadns.com, g-acs.m.goofish.com.gds.alibabadns.com, acs.m.taobao.com.gds.alibabadns.com
