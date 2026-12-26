@@ -1,0 +1,29 @@
+#!name = 酷安去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/CoolApk.png
+#!desc = v2.3 优化（2026-12-26：5条普通REJECT改REJECT-NO-DROP防转圈；脚本timeout 3秒改10秒防大响应清洗超时放行、timeout为上限不拖慢；api/api2双覆盖与聚合清洗不变）。去开屏（拦GDT e.qq.com QUIC通道+init广告策略清洗）、信息流赞助卡、首页轮播推广、热搜与详情页赞助。不碰登录/发帖/消息。需MitM证书。装后卸载重装清本地开屏素材冷启动验证。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 酷安,去广告
+#!type = normal
+#!version = 2.3
+
+[Rule]
+DOMAIN-SUFFIX, e.qq.com,REJECT-NO-DROP
+DOMAIN-SUFFIX, gdt.qq.com,REJECT-NO-DROP
+DOMAIN-KEYWORD, pangolin-sdk-toutiao,REJECT-NO-DROP
+DOMAIN-SUFFIX, coolapk.com, DIRECT
+DOMAIN-SUFFIX, coolapkmarket.com, DIRECT
+DOMAIN-SUFFIX, coolapkmarket.net, DIRECT
+DOMAIN-SUFFIX, shuzilm.cn,REJECT-NO-DROP
+DOMAIN, iuni.telecome.cn,REJECT-NO-DROP
+
+[Rewrite]
+^https:\/\/api2?\.coolapk\.com\/v6\/(?:ad|advertisement|splash|bootAd)\/ reject-dict
+^https:\/\/api2?\.coolapk\.com\/v6\/search\?.*type=hotSearch reject-dict
+
+[Script]
+http-response ^https:\/\/api2?\.coolapk\.com\/v6\/(?:main\/(?:init|indexV8|dataList)|page\/dataList|feed\/(?:detail|replyList))(?:\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/f1df0818e135d6676a527c0bc89ed74751f8b13f/coolapk-clean-v23.js, requires-body=true, timeout=10, tag=酷安广告清洗
+
+[MitM]
+hostname = api.coolapk.com, api2.coolapk.com
