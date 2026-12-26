@@ -1,0 +1,54 @@
+#!name = 京东去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/aa/22/0b/aa220b2c-8222-cce8-2101-b743dcf9cda2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
+#!desc = 去开屏、首页顶栏只留首页/秒送、去频道标签/金刚区/活动楼层只留搜索与商品流、搜索框热词与搜索发现/热榜清空、我的页去推荐。v18.4优化：脚本大响应关键词预检零解析直通、配置接口剥if-none-match防304、脚本commit固定，规则与登录购物车路径不变。卸载重装京东冷启动，过0点首开再验，不要与 Hey京东 同时开。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 京东,去广告,开屏
+#!type = normal
+#!version = 18.4
+
+[Rule]
+AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+DOMAIN,dns.jd.com,REJECT-NO-DROP
+DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,jzt.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,cm.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,ad.3.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,jddebug.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,img-x.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,c-nfa.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,bdsp.x.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,dsp-x.jd.com,REJECT-NO-DROP
+IP-CIDR,101.124.19.122/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.224.222.208/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,106.39.206.21/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,106.39.206.25/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,106.39.206.70/32,REJECT-NO-DROP,no-resolve
+DOMAIN-SUFFIX,jd.com,DIRECT
+DOMAIN-SUFFIX,jddj.com,DIRECT
+DOMAIN-SUFFIX,360buy.com,DIRECT
+DOMAIN-SUFFIX,360buyimg.com,DIRECT
+DOMAIN-SUFFIX,3.cn,DIRECT
+DOMAIN-SUFFIX,jdpay.com,DIRECT
+
+[Rewrite]
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
+^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness)(?:&|$) header-del if-none-match If-None-Match if-modified-since If-Modified-Since
+^https?:\/\/m\.360buyimg\.com\/mobilecms\/s\d{3,4}x(?:1[5-9]\d{2}|[2-9]\d{3})_jfs reject-img
+^https?:\/\/(?:sh\.jd\.com\/j\/|ccc-x\.jd\.com\/dsp\/|mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/) reject-dict
+
+[Script]
+http-request ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=searchBoxWord(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/25fd5a80274025e8360a60058cc81092191c1ed6/jd-remove-ads-v184.js, requires-body=false, timeout=8, tag=京东搜索框热词秒空
+http-request ^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/25fd5a80274025e8360a60058cc81092191c1ed6/jd-remove-ads-v184.js, requires-body=false, timeout=8, tag=京东秒送搜索热榜秒空
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|uniformRecommend\w*|hotWords|hotSearchTerms)(?:&|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/25fd5a80274025e8360a60058cc81092191c1ed6/jd-remove-ads-v184.js, requires-body=true, timeout=10, tag=京东页面净化
+
+[MITM]
+hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, color.jddj.com, m.360buyimg.com, sh.jd.com, ccc-x.jd.com, mars.jd.com, uranus.jd.com

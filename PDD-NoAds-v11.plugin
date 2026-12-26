@@ -1,0 +1,78 @@
+#!name = 拼多多去广告
+#!icon = https://icon.uiboy.com/icons/v/1044283059/4/512.webp
+#!desc = 去开屏、底栏多多视频、会场入口、聊天页精选推荐及推广，精简首页和个人中心。首页商品流无广告角标时零解析直通，加载更快。适配拼多多 8.36.0。v1.1优化：删/23/24大网段IP只留实测/32、订单tab与评价业务接口放行、titan-im/longlink聊天长连接放行，脚本commit固定。卸载重装拼多多清本地开屏素材冷启动，过0点首开再验。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 拼多多,去广告,开屏
+#!type = normal
+#!version = 1.1
+
+[Rule]
+# 私有长连接/QUIC/HTTPDNS 封锁逼回 HTTPS（域名置顶短路，其他 App 不触发）；无全局 URL-REGEX 规则
+AND,((DOMAIN,api.pinduoduo.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,api.yangkeduo.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,pinduoduo.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,yangkeduo.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,pinduoduo.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
+DOMAIN,titan.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-mt.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan.yangkeduo.com,REJECT-NO-DROP
+DOMAIN,titan-a.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-b.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-c.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-d.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-v2.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-ws.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-mt.yangkeduo.com,REJECT-NO-DROP
+DOMAIN,quic.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,api-ipv6.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,api-ipv6.yangkeduo.com,REJECT-NO-DROP
+DOMAIN,xg.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,xg.yangkeduo.com,REJECT-NO-DROP
+IP-CIDR,101.35.204.35/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,101.35.212.35/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.130.131/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.130.121/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,121.5.84.85/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.104.17/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.104.33/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.105.47/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.105.56/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.116.33/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.204.21/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,111.231.95.17/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,111.231.130.223/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,212.129.232.162/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.208.23/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,49.234.252.81/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,175.24.144.100/32,REJECT-NO-DROP,no-resolve
+DOMAIN,th.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,th-a.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,th-b.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,th.yangkeduo.com,REJECT-NO-DROP
+DOMAIN,ta.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,ta-a.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,ta.yangkeduo.com,REJECT-NO-DROP
+DOMAIN,abtk.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,apm.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,apm-a.pinduoduo.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,pinduoduo.com,DIRECT
+DOMAIN-SUFFIX,pinduoduo.net,DIRECT
+DOMAIN-SUFFIX,yangkeduo.com,DIRECT
+DOMAIN-SUFFIX,pddpic.com,DIRECT
+DOMAIN-SUFFIX,pddugc.com,DIRECT
+[Rewrite]
+^http:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/(?:v[0-9]+\/)?d[0-9]+(?:\?|$) reject
+^http:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/(?:v[0-9]+\/)?d[0-9]+(?:\?|$) reject
+^http:\/\/(?:114\.110\.9[67]\.[0-9]+|101\.35\.204\.35|101\.35\.212\.35|81\.69\.130\.131|81\.69\.130\.121|121\.5\.84\.85)(?::[0-9]+)?\/ reject
+^http:\/\/(?:(?:[0-9]+\.){3}[0-9]+|\[[0-9a-fA-F:]+\]|xg\.(?:pinduoduo|yangkeduo)\.com)(?::[0-9]+)?\/ngrtt\/ reject
+^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/cappuccino\/splash(?:\?|$) reject-dict
+^https?:\/\/m\.pinduoduo\.net\/(?:vlayer_tab_popup\.html|mhu_lucky_prefetch\.json) reject-dict
+^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:search_hotquery|api\/(?:zaire_biz\/chat\/resource\/get_list_data|caterham\/v\d+\/query\/(?:new_chat_group|personal|likes)(?:_elder)?|brand-olay\/goods_detail\/bybt_guide|oak\/integration\/render\/banner_popup|goods_detail_lego_pages\/get_config\/banner_popup|buffon\/nasus\/recommend|alexa\/goods\/back_up|phantom\/gbdbpdv\/extra|manufacturer\/cross\/shortcut\/list|tyrion\/arec_list|dunkirk\/liveactivity\/push\/create\/url\/report))(?:\?|$) reject-dict
+[Script]
+http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/fuxin988/loon-/25fd5a80274025e8360a60058cc81092191c1ed6/pdd-clean-v11.js, requires-body=false, timeout=5, tag=拼多多弹窗与红点本地秒空
+http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render)))(?:\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/25fd5a80274025e8360a60058cc81092191c1ed6/pdd-clean-v11.js, requires-body=true, timeout=5, tag=拼多多核心页面净化
+
+[Mitm]
+hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net
