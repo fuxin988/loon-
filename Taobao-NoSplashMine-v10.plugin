@@ -1,0 +1,35 @@
+#!name = 淘宝去开屏+我的页精简
+#!desc = v1.0 从0到1：仅去开屏广告 + 我的页去猜你喜欢/社区广场。不动首页活动卡/图标行/商品流/底栏/领券中心/订单资产/登录支付。抓包181实证我的页basementTip.dataList feeds=猜你喜欢 xProject=社区广场、推荐流recommend_my_taobao容器；开屏配置接口回空+首页开屏段清空+开屏视频清洗(逛逛放行)堵过0点预下载。装前删旧淘宝插件(含杏九淘宝去广告,同开抢拦截),排直连类上方,卸载重装淘宝清已落本地开屏素材冷启动,过0点首开再验。封trade私有通道商详/购物车冷开可能等几秒。需MitM信任证书。
+#!author = fuxin988
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
+#!date = 2026-12-26
+#!version = 1.0
+
+[Rule]
+# 调度层: AMDC按淘宝UA门控(appkey在POST body,URL门控永不命中),不影响1688/闪购
+AND,((URL-REGEX,"^https?://[^/]+/amdc/mobileDispatch"),(USER-AGENT,"%E6%B7%98%E5%AE%9D*")),REJECT-NO-DROP
+AND,((URL-REGEX,"^https?://[^/]+/amdc/mobileDispatch"),(USER-AGENT,"淘宝*")),REJECT-NO-DROP
+# 传输层: acs三网关QUIC/443非HTTPS私有协议精确圈定逼回HTTPS过MitM
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+DOMAIN,atoken.m.taobao.com,DIRECT
+DOMAIN,ossgw.alicdn.com,DIRECT
+DOMAIN,hudong.alicdn.com,DIRECT
+
+[Rewrite]
+# 剥压缩头只限目标接口,保证明文
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?:reborn\.mclaren|mclaren\.menue|volvo\.mytaobao|cloudvideo\.video\.query|wireless\.home\.newface\.awesome\.get)|relationrecommend\.newfacerecommend\.recommend)\/ header-replace Accept-Encoding gzip
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?:reborn\.mclaren|mclaren\.menue|volvo\.mytaobao|cloudvideo\.video\.query|wireless\.home\.newface\.awesome\.get)|relationrecommend\.newfacerecommend\.recommend)\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd if-none-match If-None-Match
+# 配置层: 开屏投放接口回空,过0点预下载拿不到指令
+^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/ reject-dict
+
+[Script]
+http-request ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/2a119e08424249e4e96933892d354375779ca789/taobao-v10.js, requires-body=true, timeout=5, tag=淘宝我的页推荐流拦截
+http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue(?:\.(?:get|general\.view))?|volvo\.mytaobao|cloudvideo\.video\.query|wireless\.home\.newface\.awesome\.get)|relationrecommend\.newfacerecommend\.recommend)\/ script-path=https://raw.githubusercontent.com/fuxin988/loon-/2a119e08424249e4e96933892d354375779ca789/taobao-v10.js, requires-body=true, timeout=10, tag=淘宝开屏与我的页清洗
+
+[Mitm]
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com
