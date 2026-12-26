@@ -1,0 +1,15 @@
+#!name = 汽水音乐去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ba/70/a4/ba70a4b4-79a5-13f5-f14d-0a66e15f0b44/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!desc = v2.1 安全版：v2.0真机网络出错，请求记录实证api/conf*-hl.qishui.com全部mitm_failed（证书固定），故彻底移除MitM/脚本/重写/QUIC拦截，只拦广告素材通道fancyapi/-ad-byteimg/pangolin，汽水域名直连。不碰登录/播放。开屏配置与VIP弹窗走一方加密接口，代理层无法清洗。装后杀汽水冷启动验网络恢复、播放正常。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 汽水音乐,去广告
+#!type = normal
+#!version = 2.1
+
+[Rule]
+AND,((DOMAIN-KEYWORD,-ad-),(DOMAIN-SUFFIX,byteimg.com)),REJECT
+DOMAIN-SUFFIX,fancyapi.com,REJECT
+DOMAIN-KEYWORD,pangolin-sdk-toutiao,REJECT
+DOMAIN-SUFFIX,qishui.com,DIRECT
