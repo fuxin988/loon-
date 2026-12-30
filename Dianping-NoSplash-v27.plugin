@@ -1,0 +1,58 @@
+#!name = 大众点评仅去开屏广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/82/52/9e/82529ed2-176c-221f-4db6-fbdb099eda6d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.jpeg/512x512bb.jpg
+#!desc = v2.7 仅去开屏。p*/adunion与img/adunion全拒，coverpic整路径拒（不再限尺寸），保留loadsplashconfig/indexopsmodules与mscbundle拦截；撤视频通道误伤：删s3plus dp-static mp4拒、qcloud.dpfile与s3plus的QUIC/UDP双拒、s3plus MitM，视频/信息流恢复。先装插件权限全开，再卸载重装点评清本地素材，登录后第二次冷启动及过0点首开验。
+#!author = Muse
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-30
+#!tag = 大众点评,开屏
+#!type = normal
+#!version = 2.7
+
+[Rule]
+DOMAIN,httpdns.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsvip.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT-NO-DROP
+DOMAIN,shark-dp.meituan.com,REJECT-NO-DROP
+DOMAIN,shark.dianping.com,REJECT-NO-DROP
+AND,((DOMAIN-WILDCARD,mquic-*.meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-WILDCARD,mquic-*.meituan.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,mapi.dianping.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,mapi.dianping.com),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,ddplus.meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,ddplus.meituan.net),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,mrn.meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,mrn.meituan.net),(PROTOCOL,UDP)),REJECT-NO-DROP
+AND,((DOMAIN,img.meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,img.meituan.net),(PROTOCOL,UDP)),REJECT-NO-DROP
+IP-CIDR,103.37.155.60/32,REJECT-NO-DROP,no-resolve
+AND,((DOMAIN-WILDCARD,p*.meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-WILDCARD,p*.meituan.net),(PROTOCOL,UDP)),REJECT-NO-DROP
+DOMAIN,mapi.dianping.com,DIRECT
+DOMAIN,ddplus.meituan.net,DIRECT
+DOMAIN,mrn.meituan.net,DIRECT
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/(indexopsmodules|loadsplashconfig)(\.bin)?/i then reject(404)
+request if ${url} ~= /^https?:\/\/103\.37\.155\.60\/fetch/i then reject(404)
+request if ${url} ~= /^https?:\/\/awp-assets\.meituan\.net\/hfe\/fep\/\w+\.json/i then reject(404)
+request if ${url} ~= /^https?:\/\/p\d\.meituan\.net\/(nrpresourcevenus|travelcube)\/\w+\.gif/i then reject(404)
+request if ${url} ~= /^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack/i then reject(404)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction/i then reject(404)
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/adshopping/i then reject(404)
+request if ${url} ~= /^https?:\/\/[^\/]+\.meituan\.net\/adunion\//i then reject(404)
+request if ${url} ~= /^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/(ehc|titansx|ddblue|edfu)\//i then reject(404)
+request if ${url} ~= /^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion/i then reject(404)
+request if ${url} ~= /^https?:\/\/p\d+\.meituan\.net\/coverpic\//i then reject(404)
+request if ${url} ~= /^https?:\/\/ddplus\.meituan\.net\/v\d+\/mss_\w+\/mscbundle\//i then reject(404)
+
+[Script]
+http-response ^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/picassovc script-path=https://raw.githubusercontent.com/fuxin988/loon-/02a1e31f9494b10e99916b10fea06254d73b346e/dianping-splash-v27.js, requires-body=true, timeout=10, tag=大众点评推广卡片清洗
+
+[MitM]
+hostname = mapi.dianping.com, catdot.dianping.com, ddplus.meituan.net, img.meituan.net, www.dpfile.com, 103.37.155.60, awp-assets.meituan.net, p*.meituan.net, rms.meituan.com
