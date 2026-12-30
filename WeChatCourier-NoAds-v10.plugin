@@ -1,0 +1,54 @@
+#!name = 微信快递小程序去广告
+#!icon = https://hub.kelee.one/icons/app/WeixinMiniPrograms.png
+#!desc = v1.0 自写精简版，只覆盖快递类小程序：丰巢（含2026-12-30实证漏口 homePickUpCardMarketingAggregated、guideMemberRenewalModule）、顺丰、EMS/邮政、申通、中通、德邦、极兔、圆通、韵达、京东快递、菜鸟。只回绝明确广告/营销接口，不整域拒、不拦查件轨迹/取件/下单/支付。替代可莉微信小程序去广告（其余餐饮出行等以后遇到再补）。排微信直连/大陆直连上方。
+#!author = Muse
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-30
+#!tag = 微信,小程序,快递,去广告
+#!type = normal
+#!version = 1.0
+
+[Rewrite]
+# 丰巢 - 横幅和广告配置（实证命中）
+request if ${url} ~= /^https:\/\/dsp\.fcbox\.com\/adSearch\//i then reject_dict(200)
+# 丰巢 - 首页服务推广聚合
+request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/modulesAggregated/i then reject_dict(200)
+# 丰巢 - 取件卡营销聚合（2026-12-30实证漏口）
+request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/.*homePickUpCardMarketingAggregated/i then reject_dict(200)
+# 丰巢 - 引导会员续费模块（2026-12-30实证漏口）
+request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/.*guideMemberRenewalModule/i then reject_dict(200)
+# 丰巢 - 首页直播推广
+request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/getHomeLiveInfo/i then reject_dict(200)
+# 丰巢 - 订单页邀请开通会员横幅
+request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/post\/suggestion\/query/i then reject_dict(200)
+# 丰巢 - 订单页好友助力/悬浮窗营销入口
+request if ${url} ~= /^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/marketingEntrance\//i then reject_dict(200)
+
+# 顺丰速运+ - 信息流广告
+request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/operation-platform\/info-flow-adver\/query/i then reject_dict(200)
+# 顺丰速运+ - 积分商城商品推广
+request if ${url} ~= /^https:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memberGoods\/pointMallService\/goodsList/i then reject_dict(200)
+
+# EMS/中国邮政 - 邮件广告
+request if ${url} ~= /^https:\/\/ump\.ems\.com\.cn\/mailAd/i then reject(404)
+
+# 申通快递 - 首页横幅（不拦OSS图片整域）
+request if ${url} ~= /^https:\/\/customer-app\.sto\.cn\/api\/app\/banner\/banner/i then reject_dict(200)
+
+# 中通快递 - 广告信息/跳转展示（不拦track轨迹、不拦Apollo配置）
+request if ${url} ~= /^https:\/\/hdgateway\.zto\.com\/getAdInfo/i then reject(404)
+request if ${url} ~= /^https:\/\/hdgateway\.zto\.com\/listJumperShow/i then reject(404)
+
+# 德邦快递 - 会员等级营销接口
+request if ${url} ~= /^https:\/\/www\.deppon\.com\/gwapi\/memberService\/eco\/member\/grade\/commonInterface/i then reject_dict(200)
+
+# 极兔快递 - 只拦广告/营销路径，不整域拒（可莉原版整域拒已收窄）
+request if ${url} ~= /^https:\/\/applets\.jtexpress\.com\.cn\/.*(advert|banner|marketing|popup|splash)/i then reject_dict(200)
+
+# 圆通/韵达/京东快递/菜鸟 - 无实证广告接口，只拦路径明确带广告字样的请求，不碰查件下单
+request if ${url} ~= /^https:\/\/[^\/]*\.(yto\.net\.cn|yundaex\.com|cainiao\.com)\/.*(advert|adinfo|banner\/|popup|splash)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/[^\/]*\.jd\.com\/.*(express|kuaidi).*(advert|banner|popup)/i then reject_dict(200)
+
+[MitM]
+hostname = dsp.fcbox.com, webchatapp.fcbox.com, ucmp.sf-express.com, ump.ems.com.cn, customer-app.sto.cn, hdgateway.zto.com, www.deppon.com, applets.jtexpress.com.cn
