@@ -1,0 +1,31 @@
+#!name = 美团我的页去推荐
+#!icon = https://raw.githubusercontent.com/ishowshu/loon/main/icon/meituan.png
+#!desc = v1.1 美团我的页订单留着、订单往下全部不要(钱包/工具/推荐全删,按订单楼层截断children,不猜楼层名;推荐流personalcenter_2154清空)。通道配套与成熟版一致:拒shark-mt/default/ps、美团HTTPDNS、mquic逼回HTTPS明文接口。删旧只留一个装v1.1,排美团外卖去广告上方,杀美团冷启动进我的页验只剩订单往上;页面异常先关本插件恢复。需MitM证书。
+#!author = Muse
+#!system = iOS,iPadOS
+#!date = 2026-12-30
+#!tag = 美团,我的页,去推荐
+#!type = normal
+#!version = 1.1
+
+[Rule]
+DOMAIN,shark-mt.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-default.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-ps.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdns.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsvip.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT-NO-DROP
+DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT-NO-DROP
+
+[Rewrite]
+^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\/ reject
+
+[Script]
+http-response ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/meituan-mine-v11.js,requires-body=true,timeout=8,tag=美团我的页去推荐
+http-response ^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/personalcenter_2154(\?|$) script-path=https://raw.githubusercontent.com/fuxin988/loon-/main/meituan-mine-v11.js,requires-body=true,timeout=8,tag=美团我的页推荐流清空
+
+[MitM]
+hostname = mt-personalcenter.meituan.com, feedguess.meituan.com, httpdns.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapi.meituan.com, httpdnsmultiapivip.meituan.com
